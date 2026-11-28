@@ -89,6 +89,14 @@ const WEAR = {
   short: `<path d="M103 224 L157 224 L160 264 L134 264 L130 244 L126 264 L100 264 Z" fill="#2ec4b6" stroke="#1d8c82" stroke-width="3" stroke-linejoin="round"/>
     <path d="M103 232 L157 232" stroke="#1d8c82" stroke-width="2.5"/>`,
   creme: `<g fill="#fff" opacity=".85"><ellipse cx="104" cy="119" rx="11" ry="6"/><ellipse cx="156" cy="119" rx="11" ry="6"/><circle cx="130" cy="112" r="3.5"/></g>`,
+  pull: `${sleeve('#ff9f1c', '#d97706', 24)}
+    <path d="M102 150 Q130 143 158 150 L161 240 Q130 247 99 240 Z" fill="#ff9f1c" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M100 230 Q130 237 160 230" stroke="#d97706" stroke-width="5" fill="none"/>
+    <path d="M114 150 Q130 162 146 150" stroke="#d97706" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M114 186 L122 194 L130 186 L138 194 L146 186 M114 204 L122 212 L130 204 L138 212 L146 204" stroke="#fff3d6" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M85 214 L94 216 M175 214 L166 216" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`,
+  pantalon: `<path d="M104 224 L156 224 L154 320 L133 320 L130 252 L127 320 L106 320 Z" fill="#4a6fd1" stroke="#2f4f9e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M104 232 L156 232 M118 240 L118 314 M142 240 L142 314" stroke="#2f4f9e" stroke-width="2"/>`,
   bonnet: `<path d="M83 94 Q82 38 130 38 Q178 38 177 94 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M104 50 Q100 70 102 90 M130 40 L130 90 M156 50 Q160 70 158 90" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="78" y="82" width="104" height="18" rx="9" fill="#2a6db4"/>
@@ -137,6 +145,11 @@ const ICON = {
     <path d="M14 32 L86 32" stroke="#1d8c82" stroke-width="3"/>`,
   creme: `<rect x="30" y="20" width="40" height="64" rx="10" fill="#fff" stroke="#7fb8e0" stroke-width="3"/><rect x="40" y="8" width="20" height="14" rx="3" fill="#ff8c1a"/>
     <circle cx="50" cy="52" r="11" fill="#ffd23f"/><path d="M50 34 L50 38 M50 66 L50 70 M32 52 L36 52 M64 52 L68 52" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>`,
+  pull: `<path d="M32 14 Q50 22 68 14 L90 28 L92 82 L78 82 L76 44 L74 90 Q50 96 26 90 L24 44 L22 82 L8 82 L10 28 Z" fill="#ff9f1c" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M38 15 Q50 26 62 15" stroke="#d97706" stroke-width="4" fill="none"/><path d="M26 86 Q50 92 74 86" stroke="#d97706" stroke-width="4" fill="none"/>
+    <path d="M36 50 L43 57 L50 50 L57 57 L64 50 M36 64 L43 71 L50 64 L57 71 L64 64" stroke="#fff3d6" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
+  pantalon: `<path d="M22 8 L78 8 L84 94 L58 94 L50 34 L42 94 L16 94 Z" fill="#4a6fd1" stroke="#2f4f9e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M22 18 L78 18 M32 26 L28 88 M68 26 L72 88" stroke="#2f4f9e" stroke-width="2.5"/>`,
   bonnet: `<path d="M16 72 Q14 18 50 18 Q86 18 84 72 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M34 26 Q30 46 32 66 M50 20 L50 66 M66 26 Q70 46 68 66" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="10" y="62" width="80" height="18" rx="9" fill="#2a6db4"/><circle cx="50" cy="16" r="10" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
@@ -230,7 +243,7 @@ function characterSVG() {
 const SKY = { pluie: ['#8fa6bd', '#c3d0dc'], neige: ['#c9d6e3', '#eef3f8'], froid: ['#a9c6e0', '#e3eef7'],
   soleil: ['#5fb8f5', '#bfe6ff'], chaud: ['#4aa8f0', '#ffe9a8'], frais: ['#9fb8cc', '#dbe6ee'] };
 const GROUND = { printemps: '#8fd46a', ete: '#a6d64f', automne: '#b9b25a', hiver: '#f4f8fc' };
-function treeSVG(season) {
+function treeSVG(season, windy = false) {
   const trunk = `<path d="M232 252 L236 170 Q222 150 206 146 M236 172 Q248 150 262 144 M235 190 Q250 182 258 172" stroke="#7a5236" stroke-width="10" fill="none" stroke-linecap="round"/>
     <path d="M226 254 L230 168 L242 168 L246 254 Z" fill="#7a5236"/>`;
   if (season === 'hiver') return `${trunk}<path d="M206 146 Q200 136 192 134 M262 144 Q270 136 276 134 M236 170 L236 128" stroke="#7a5236" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -241,7 +254,7 @@ function treeSVG(season) {
   [[208, 116], [228, 98], [252, 112], [262, 134], [218, 138], [244, 128], [232, 118], [200, 132]].forEach(([x, y], i) => {
     d += `<circle cx="${x}" cy="${y}" r="${season === 'ete' ? 5 : 4.5}" fill="${dots[i % 2]}"/>`;
   });
-  return `${trunk}<g class="crown"><circle cx="232" cy="120" r="38" fill="${crown}"/><circle cx="204" cy="130" r="24" fill="${crown}"/><circle cx="262" cy="128" r="24" fill="${crown}"/>${d}</g>`;
+  return `${trunk}<g class="crown${windy ? ' sway' : ''}"><circle cx="232" cy="120" r="38" fill="${crown}"/><circle cx="204" cy="130" r="24" fill="${crown}"/><circle cx="262" cy="128" r="24" fill="${crown}"/>${d}</g>`;
 }
 function weatherFx(w, x0 = 0, x1 = 300) {
   if (w === 'pluie') {
@@ -263,6 +276,7 @@ function outsideSVG(w, season, wide = false) {
   const x0 = wide ? -160 : 0, x1 = wide ? 460 : 300;
   const [s1, s2] = SKY[w] || SKY.frais;
   const grey = w === 'pluie' || w === 'frais' || w === 'neige';
+  const ground = w === 'froid' ? '#d3e4da' : GROUND[season]; // grand froid sans neige : sol givré
   const cloud = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="0" r="20"/><circle cx="22" cy="-8" r="24"/><circle cx="46" cy="0" r="18"/><rect x="-6" y="0" width="58" height="16" rx="8"/></g>`;
   const puddles = w === 'pluie' ? `<ellipse cx="70" cy="272" rx="40" ry="8" fill="#7fa8d8"/><ellipse cx="180" cy="286" rx="34" ry="6" fill="#7fa8d8"/>
     <ellipse class="ripple" cx="70" cy="272" rx="14" ry="3" fill="none" stroke="#e8f2ff" stroke-width="2"/>` : '';
@@ -272,11 +286,14 @@ function outsideSVG(w, season, wide = false) {
   ${grey ? '' : `<g class="sun-rays" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-opacity="1">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${70 + Math.cos(a) * 38} ${64 + Math.sin(a) * 38} L${70 + Math.cos(a) * 50} ${64 + Math.sin(a) * 50}"/>`; }).join('')}</g>
   <circle class="sun" cx="70" cy="64" r="${w === 'chaud' ? 34 : 28}" fill="${w === 'chaud' ? '#ffc21a' : '#ffd23f'}"/>`}
   <g class="clouds">${cloud(30, 60, 1, grey ? '#7d8fa3' : '#fff')}${cloud(170, 40, 1.3, grey ? '#94a5b7' : '#fff')}${grey ? cloud(110, 90, .9, '#6f8196') : ''}</g>
-  <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${GROUND[season]}"/>
-  <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${GROUND[season]}" opacity=".7" style="mix-blend-mode:multiply"/>
+  <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${ground}"/>
+  <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${ground}" opacity=".7" style="mix-blend-mode:multiply"/>
+  ${w === 'froid' ? `<ellipse cx="70" cy="272" rx="44" ry="9" fill="#d6f0ff" stroke="#fff" stroke-width="2"/><path d="M44 270 L60 274 M78 268 L98 272 M60 278 L74 276" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : ''}
   ${puddles}
   ${w === 'neige' ? `<ellipse cx="60" cy="262" rx="46" ry="12" fill="#fff"/><ellipse cx="170" cy="282" rx="40" ry="9" fill="#fff"/><ellipse cx="${x1 - 50}" cy="250" rx="50" ry="12" fill="#fff"/>` : ''}
-  ${treeSVG(season)}
+  ${treeSVG(season, w === 'frais')}
+  ${season === 'automne' ? `<g class="leaves-fall">${[[190, 40], [250, 10], [215, -60], [270, -120], [200, -170], [240, -230]].map(([x, y], i) =>
+    `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" transform="rotate(${i * 50} ${x} ${y})" fill="${i % 2 ? '#e0782e' : '#c94a1f'}"/>`).join('')}</g>` : ''}
   ${weatherFx(w, x0, x1)}
 </svg>`;
 }
@@ -305,6 +322,16 @@ function snowmanSVG() {
   <g class="deco"><path d="M31 64 L10 50 M69 64 L90 50" stroke="#7a5236" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M36 52 Q50 60 64 52 L64 58 Q50 66 36 58 Z" fill="#2ec4b6"/><path d="M36 22 L64 22 L60 6 L40 6 Z" fill="#333"/><rect x="32" y="20" width="36" height="5" rx="2" fill="#333"/>
     <circle cx="50" cy="66" r="2.5" fill="#333"/><circle cx="50" cy="76" r="2.5" fill="#333"/></g>
+</svg>`;
+}
+
+/* ---------- Cerf-volant (viewBox 0 0 100 200) ; la ficelle est tracée à part (scenes.js), de sa main au cerf-volant ---------- */
+function kiteSVG() {
+  return `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMin meet" overflow="visible">
+  <path d="M50 70 Q60 100 46 120 Q34 140 52 160" stroke="#ff5c93" stroke-width="3" fill="none"/>
+  <path d="M46 120 l-8 -4 l2 8 Z M52 160 l-8 -4 l2 8 Z" fill="#ffd23f"/>
+  <path d="M50 4 L82 36 L50 70 L18 36 Z" fill="#ff5c93" stroke="#c43c6c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M50 4 L50 70 M18 36 L82 36" stroke="#c43c6c" stroke-width="2"/><path d="M50 4 L82 36 L50 36 Z M18 36 L50 70 L50 36 Z" fill="#ffd23f"/>
 </svg>`;
 }
 

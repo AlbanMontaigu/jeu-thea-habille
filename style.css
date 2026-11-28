@@ -74,6 +74,11 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .dehors-deco { position: absolute; inset: 0; pointer-events: none; }
 .flaque { position: absolute; left: 50%; bottom: 1.5%; width: 30vmin; height: 6vmin; margin-left: -15vmin; border-radius: 50%;
   background: #7fa8d8; box-shadow: inset 0 .6vmin 0 rgba(255, 255, 255, .35); }
+.cerf-volant { position: absolute; right: 12%; top: 4%; height: 40%; aspect-ratio: 1 / 2; }
+.cerf-volant svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ficelle, .ficelle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.glace-sol { position: absolute; left: 50%; bottom: 1%; width: 60vmin; height: 7vmin; margin-left: -30vmin; border-radius: 50%;
+  background: linear-gradient(100deg, #d6f0ff 0 40%, #fff 45%, #d6f0ff 50%); box-shadow: 0 0 0 .4vmin #fff; }
 .bonhomme { position: absolute; right: 4%; bottom: 3%; height: 42%; aspect-ratio: 100 / 140; }
 .bonhomme svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tube { position: absolute; left: 0; top: 0; z-index: 5; cursor: grab; }
@@ -86,6 +91,10 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 /* ---------- Décor qui bouge tout seul ---------- */
 .rain { animation: rain .45s linear infinite; }
 .snow { animation: rain 5s linear infinite; }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 1.4s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.leaves-fall { animation: leaves 6s linear infinite; }
+@keyframes leaves { to { transform: translate(-60px, 300px); } }
 .sun-rays { transform-box: fill-box; transform-origin: center; animation: spin 12s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rain { to { transform: translate(0, 300px); } }

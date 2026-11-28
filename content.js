@@ -49,6 +49,8 @@ const CLOTHES = {
   lunettes:       { zone: 'yeux',    tags: ['soleil', 'chaud'] },
   teeshirt:       { zone: 'haut',    tags: ['chaud', 'soleil'] },
   short:          { zone: 'bas',     tags: ['chaud'] },
+  pull:           { zone: 'haut',    tags: ['froid', 'frais', 'neige'] },
+  pantalon:       { zone: 'bas',     tags: ['froid', 'frais', 'neige', 'pluie'] },
   creme:          { zone: 'joues',   tags: ['soleil', 'chaud'], gesture: 'frotter' }, // un plus, jamais exigé : on la frotte sur les joues
 };
 
@@ -84,8 +86,22 @@ const WEATHERS = {
     seasons: ['ete'],
     need: [['casquette', 'chapeau'], ['lunettes'], ['sandales']],
     miss: ['ebloui', 'ebloui', 'brule'],
-    bad: { manteau: 'sueur', cire: 'sueur', bonnet: 'sueur', moufles: 'sueur', echarpe: 'sueur', 'apres-ski': 'sueur' },
+    bad: { manteau: 'sueur', cire: 'sueur', bonnet: 'sueur', moufles: 'sueur', echarpe: 'sueur', 'apres-ski': 'sueur', pull: 'sueur' },
     win: 'glace',
+  },
+  frais: { // frais et nuageux, du vent
+    seasons: ['printemps', 'automne'],
+    need: [['pull'], ['baskets']],
+    miss: ['atchoum', 'atchoum'],
+    bad: { sandales: 'atchoum' },
+    win: 'cerf-volant',
+  },
+  froid: { // grand froid sans neige : sol givré, flaque gelée
+    seasons: ['automne', 'hiver'],
+    need: [['manteau'], ['bonnet'], ['moufles']],
+    miss: ['grelotte', 'grelotte', 'grelotte'],
+    bad: { sandales: 'grelotte', short: 'grelotte' },
+    win: 'glissade',
   },
 };
 

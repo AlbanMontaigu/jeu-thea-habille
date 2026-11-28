@@ -12,7 +12,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 - **La crème solaire** : elle vole jusqu'à sa joue ; on frotte en faisant glisser le tube sur son visage (une tape sur le tube suffit, et au bout de 5 s il étale tout seul).
 - **La porte** : il sort.
   - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
-  - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige), confettis, une étoile, puis un autre temps.
+  - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige, des bulles, mange une glace, fait voler un cerf-volant, glisse sur la glace), confettis, une étoile, puis un autre temps.
 - Aide : au bout de 10 s sans rien faire, l'indispensable qui manque brille ; à 20 s il sautille.
 - Raccourcis : `#w=pluie` (premier temps imposé), `#n=2` (niveau).
 
@@ -25,7 +25,8 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 | Neige : bonnet, manteau, moufles, après-ski (+ écharpe en plus) ; « grelotte » (nez rouge, glaçon, il souffle sur ses doigts) ; réussite = bonhomme de neige | ✅ à valider sur la tablette |
 | Soleil (printemps, automne) : lunettes, puis casquette ou chapeau ; « ébloui » (yeux plissés, main en visière) ; réussite = bulles de savon | ✅ à valider sur la tablette |
 | Chaud (été) : casquette ou chapeau, lunettes, sandales ; « ébloui », « ça brûle » (sautille pieds nus), « en sueur » (manteau, bonnet… : tout rouge, il s'évente) ; réussite = une glace ; crème solaire en plus, frottée sur les joues | ✅ à valider sur la tablette |
-| Frais, froid | à faire |
+| Frais (printemps, automne, du vent) : pull, puis baskets ; « atchoum » (il éternue) ; réussite = cerf-volant | ✅ à valider sur la tablette |
+| Froid (automne, hiver, sans neige : sol givré, flaque gelée) : manteau, puis bonnet et moufles ; « grelotte » (aussi en short ou en sandales) ; réussite = glissade sur la flaque gelée | ✅ à valider sur la tablette |
 | Niveaux 2 et 3 (intrus, ordre de superposition, temps mélangés), accessoires bonus | à faire |
 | Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
 

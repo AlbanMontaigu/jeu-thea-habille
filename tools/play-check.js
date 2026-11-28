@@ -44,7 +44,8 @@ const server = http.createServer((req, res) => {
     // on attend la fin de la sortie : retour dans la chambre (conséquence) ou nouvelle manche (réussite)
     const waitBack = round => page.waitForFunction(r => game.phase === 'habille' && (game.round !== r || persoEl.parentNode === placeEl) && document.body.dataset.phase !== 'dehors',
       round, { timeout: 8000 }).then(() => true).catch(() => false);
-    const start = (wid, lvl, extra = []) => page.evaluate(([wid, lvl, extra]) => {
+    const start = (wid, lvl, extra = []) => startRaw(wid, lvl, extra).then(async r => { await page.waitForTimeout(120); return r; }); // l'armoire finit d'apparaître
+    const startRaw = (wid, lvl, extra = []) => page.evaluate(([wid, lvl, extra]) => {
       game.level = lvl; game.forced = wid; game.round = 0; startRound();
       if (extra.length) buildWardrobe([...new Set([...needs().flat().filter(id => CLOTHES[id]), ...extra])]);
       return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: WEATHERS[wid].miss, win: WEATHERS[wid].win, bad: WEATHERS[wid].bad };
@@ -68,7 +69,7 @@ const server = http.createServer((req, res) => {
         let r = await goDoor(); let s = await S();
         played++;
         if (!r.ok) fail(`${tag} réussite : la sortie ne finit pas (phase ${s.phase})`);
-        else if (s.round === r.r) fail(`${tag} réussite : pas de temps suivant (scène ${s.scene})`);
+        else if (s.round === r.r) fail(`${tag} réussite : pas de temps suivant (scène ${s.scene}, portait ${JSON.stringify(s.worn)})`);
         else if (s.stars !== stars0 + 1) fail(`${tag} réussite : étoiles ${stars0} → ${s.stars}`);
         // 2. chaque indispensable manquant → sa conséquence drôle
         for (let i = 0; i < info.need.length; i++) {
@@ -80,7 +81,7 @@ const server = http.createServer((req, res) => {
           if (!r.ok) fail(`${tag} sans ${info.need[i].join('/')} : la sortie ne finit pas`);
           else if (s.scene !== want) fail(`${tag} sans ${info.need[i].join('/')} : scène ${s.scene}, attendu ${want}`);
           else if (s.round !== r.r || !s.home) fail(`${tag} sans ${info.need[i].join('/')} : il n'est pas rentré`);
-          else if (others.some(id => !s.worn.includes(id))) fail(`${tag} sans ${info.need[i].join('/')} : les bons vêtements ne sont plus sur lui`);
+          else if (others.some(id => !s.worn.includes(id))) fail(`${tag} sans ${info.need[i].join('/')} : les bons vêtements ne sont plus sur lui ${JSON.stringify(others)} → ${JSON.stringify(s.worn)}`);
           else if (!info.need[i].some(id => s.aide.includes(id))) fail(`${tag} sans ${info.need[i].join('/')} : ce qui manque ne clignote pas`);
           if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
           // on répare et on ressort → réussite

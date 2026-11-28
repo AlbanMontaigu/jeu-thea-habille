@@ -164,6 +164,18 @@ const GAGS = {
         .add(() => heatWaves(zonePoint('pieds'), 2));
     }
   },
+  /* pas de pull ou pieds nus quand il fait frais : il éternue, ATCHOUM */
+  atchoum(tl) {
+    tl.add(() => setFace('moue'), '+=.3');
+    shiver(tl, .7);
+    tl.to(persoEl, { rotation: -7, duration: .5, transformOrigin: '50% 100%', ease: 'power1.out' }) // il prend son élan…
+      .add(() => setFace('trempe'))
+      .to(persoEl, { rotation: 9, duration: .12, ease: 'power3.in' })                                // …ATCHOUM
+      .add(() => { const n = zonePoint('joues'); splash(n.x, n.y, 10, false); sound('shake'); })
+      .to(persoEl, { rotation: 0, duration: .4, ease: 'elastic.out(1, .4)' })
+      .add(() => setFace('moue'))
+      .to({}, { duration: .4 });
+  },
   /* pas de bonnet, de manteau, de moufles ou d'après-ski dans la neige : nez rouge, glaçon, il grelotte */
   grelotte(tl) {
     tl.add(() => setFace('grelotte'), '+=.4')
@@ -205,6 +217,11 @@ const AFTER = {
     tl.to($$('.fan', persoEl), { autoAlpha: 0, duration: .2 })
       .to(persoEl, { keyframes: { rotation: [0, -4, 4, 0] }, duration: .5, transformOrigin: '50% 100%' })
       .add(() => setFace('moue'));
+  },
+  /* il se frotte le nez, et un petit frisson */
+  atchoum(tl) {
+    shiver(tl, .35);
+    tl.add(() => setFace('moue'));
   },
   /* il souffle sur ses doigts pour les réchauffer, puis ça va mieux */
   grelotte(tl) {
@@ -257,6 +274,34 @@ const WINS = {
       }, k ? '+=.5' : '+=.1');
     }
     tl.to({}, { duration: 1.4 });
+  },
+  /* le vent fait monter son cerf-volant */
+  'cerf-volant'(tl) {
+    const deco = $('.dehors-deco', dehorsEl);
+    const k = el('div', 'cerf-volant', kiteSVG()); deco.appendChild(k);
+    const f = el('div', 'ficelle', '<svg><path stroke="#555" stroke-width="2" fill="none"/></svg>'); deco.appendChild(f);
+    const string = () => { // de sa main droite au bas du cerf-volant, avec un peu de mou
+      const d = deco.getBoundingClientRect(), h = zonePoint('mains'), kr = k.getBoundingClientRect();
+      const kx = kr.left + kr.width / 2 - d.left, ky = kr.top + kr.height * .35 - d.top, hx = h.x - d.left, hy = h.y - d.top;
+      $('path', f).setAttribute('d', `M${hx} ${hy} Q${(hx + kx) / 2 + vm(4)} ${(hy + ky) / 2 + vm(8)} ${kx} ${ky}`);
+    };
+    tl.eventCallback('onUpdate', string);
+    tl.add(() => setFace('sourire'))
+      .fromTo(k, { x: -vm(30), y: vm(40), scale: .3, rotation: -30 }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.1, ease: 'power2.out' })
+      .to(persoEl, { y: -vm(4), duration: .18, yoyo: true, repeat: 3 }, '<.2')
+      .to(k, { rotation: 10, x: vm(3), duration: .45, yoyo: true, repeat: 3, ease: 'sine.inOut' })
+      .add(() => sparkle(centerOf(k).x, centerOf(k).y, 8), '<');
+  },
+  /* il glisse sur la flaque gelée */
+  glissade(tl) {
+    const ice = el('div', 'glace-sol'); $('.dehors-deco', dehorsEl).appendChild(ice);
+    tl.add(() => setFace('sourire'))
+      .from(ice, { scaleX: 0, duration: .3 })
+      .to(persoEl, { x: -vm(18), rotation: -8, duration: .6, ease: 'power1.inOut', transformOrigin: '50% 100%' })
+      .to(persoEl, { x: vm(18), rotation: 8, duration: .9, ease: 'power1.inOut' })
+      .add(() => { const f = zonePoint('pieds'); sparkle(f.x, f.y, 6); }, '<.4')
+      .to(persoEl, { x: 0, rotation: 0, duration: .6, ease: 'power1.inOut' })
+      .to(persoEl, { y: -vm(5), duration: .2, yoyo: true, repeat: 1 });
   },
   /* il fait un bonhomme de neige : trois boules qui roulent en place, puis la déco */
   bonhomme(tl) {
