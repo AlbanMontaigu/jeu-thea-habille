@@ -7,8 +7,9 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 
 ## Comment on joue
 
-- **La fenêtre** montre le temps (pluie, flaques, nuages…) et la saison par l'arbre (fleurs au printemps, fruits l'été, feuilles rousses l'automne, branches nues l'hiver).
+- **La fenêtre** montre le temps (pluie, flaques, neige, soleil qui rayonne… ; thermomètre bleu ou rouge, buée quand il fait froid, jamais de chiffres) et la saison par l'arbre (fleurs au printemps, fruits l'été, feuilles rousses l'automne, branches nues l'hiver).
 - **L'armoire** : taper un vêtement, il vole sur le personnage (le glisser marche aussi). Taper un vêtement porté (sur lui ou dans l'armoire) : il retourne dans l'armoire.
+- **La crème solaire** : elle vole jusqu'à sa joue ; on frotte en faisant glisser le tube sur son visage (une tape sur le tube suffit, et au bout de 5 s il étale tout seul).
 - **La porte** : il sort.
   - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
   - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige), confettis, une étoile, puis un autre temps.
@@ -22,7 +23,9 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 | Prototype : la pluie, 4 vêtements (parapluie, ciré, bottes de pluie, bonnet), « trempé », « saute dans les flaques » | ✅ à valider sur la tablette |
 | Pluie complète : bottes de pluie (niveau 2), « splotch » dans la flaque si sandales, baskets ou pieds nus (il vide ses chaussures en rentrant) | ✅ |
 | Neige : bonnet, manteau, moufles, après-ski (+ écharpe en plus) ; « grelotte » (nez rouge, glaçon, il souffle sur ses doigts) ; réussite = bonhomme de neige | ✅ à valider sur la tablette |
-| Soleil, chaud, frais, froid | à faire |
+| Soleil (printemps, automne) : lunettes, puis casquette ou chapeau ; « ébloui » (yeux plissés, main en visière) ; réussite = bulles de savon | ✅ à valider sur la tablette |
+| Chaud (été) : casquette ou chapeau, lunettes, sandales ; « ébloui », « ça brûle » (sautille pieds nus), « en sueur » (manteau, bonnet… : tout rouge, il s'évente) ; réussite = une glace ; crème solaire en plus, frottée sur les joues | ✅ à valider sur la tablette |
+| Frais, froid | à faire |
 | Niveaux 2 et 3 (intrus, ordre de superposition, temps mélangés), accessoires bonus | à faire |
 | Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
 

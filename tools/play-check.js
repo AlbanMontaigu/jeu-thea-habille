@@ -3,7 +3,8 @@
 //  - un indispensable manquant (chaque groupe à tour de rôle) → la bonne conséquence drôle, il rentre tout seul,
 //    les bons vêtements restent sur lui, ce qui manquait clignote dans l'armoire, et jamais un élément « faux » ;
 //  - un contresens (WEATHERS.<temps>.bad) → sa conséquence, et le vêtement retourne dans l'armoire ;
-//  - une fois : glisser un vêtement sur lui l'habille, taper le vêtement porté l'enlève.
+//  - une fois : glisser un vêtement sur lui l'habille, taper le vêtement porté l'enlève ;
+//  - une fois : la crème solaire s'étale en frottant le tube sur le visage, ou d'une tape sur le tube.
 // node tools/play-check.js [--only pluie,neige] [--level 1,2] [--size 1280x800]. Dernière ligne : VERDICT: OK|FAIL.
 const path = require('path'), fs = require('fs'), http = require('http');
 let chromium;
@@ -53,7 +54,7 @@ const server = http.createServer((req, res) => {
 
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
     const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
-    let gestureDone = false;
+    let gestureDone = false, creamDone = false;
     for (const wid of ids) {
       if (ONLY.length && !ONLY.includes(wid)) continue;
       for (const lvl of levels) {
@@ -92,11 +93,36 @@ const server = http.createServer((req, res) => {
           info = await start(wid, lvl, [badId]);
           await dress([...info.need.map(g => g[0]).filter(id => info.zone[id] !== info.zone[badId]), badId]);
           r = await goDoor(); s = await S(); played++;
-          if (!r.ok || s.scene !== gag) fail(`${tag} avec ${badId} : scène ${s.scene}, attendu ${gag}`);
+          const blocked = info.need.findIndex(g => g.every(id => info.zone[id] === info.zone[badId]));
+          const want = blocked >= 0 ? info.miss[blocked] : gag; // le contresens prend la place d'un indispensable : c'est lui qui manque
+          if (!r.ok || s.scene !== want) fail(`${tag} avec ${badId} : scène ${s.scene}, attendu ${want}`);
           else if (s.worn.includes(badId)) fail(`${tag} avec ${badId} : il le porte encore après être rentré`);
           if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
         }
-        // 4. une fois : glisser pour habiller, taper sur lui pour enlever
+        // 4. crème solaire (un temps qui la propose) : frotter en glissant le tube sur le visage, puis une tape sur le tube
+        if (!creamDone && (await page.evaluate(w => !!CLOTHES.creme && CLOTHES.creme.tags.includes(w), wid))) {
+          creamDone = true;
+          await start(wid, lvl, ['creme']);
+          await page.evaluate(() => { gsap.globalTimeline.timeScale(1); }); // vitesse réelle : sinon le repli « il étale tout seul à 5 s » masquerait un frottement cassé
+          await page.waitForTimeout(900); // l'armoire finit d'apparaître
+          await tap('.habit[data-id="creme"]'); await page.waitForTimeout(800);
+          const t = await C('.tube');
+          if (!t) fail('crème : le tube n\'arrive pas sur sa joue ');
+          else {
+            await page.mouse.move(t.x, t.y); await page.mouse.down();
+            for (let k = 0; k < 40; k++) await page.mouse.move(t.x - (k % 2 ? 120 : 0), t.y + (k % 3) * 4);
+            await page.mouse.up(); await page.waitForTimeout(300);
+            const c = await page.evaluate(() => ({ tube: !!$('.tube'), worn: Object.values(game.worn).includes('creme'), op: +getComputedStyle($('.wear[data-id="creme"]')).opacity }));
+            if (c.tube || !c.worn || c.op < .5) fail(`crème frottée : ${JSON.stringify(c)}`);
+            await tap('.habit[data-id="creme"]'); await page.waitForTimeout(800);  // l'enlever
+            await tap('.habit[data-id="creme"]'); await page.waitForTimeout(800);  // la remettre…
+            await tap('.tube'); await page.waitForTimeout(1400);                   // …et une tape sur le tube suffit
+            const d = await page.evaluate(() => ({ tube: !!$('.tube'), worn: Object.values(game.worn).includes('creme') }));
+            if (d.tube || !d.worn) fail(`crème par une tape : ${JSON.stringify(d)}`);
+          }
+          await page.evaluate(() => { gsap.globalTimeline.timeScale(20); });
+        }
+        // 5. une fois : glisser pour habiller, taper sur lui pour enlever
         if (!gestureDone) {
           gestureDone = true;
           info = await start(wid, lvl);

@@ -26,6 +26,7 @@ const ZONES = {
   manteau:     { layer: 5 },
   cou:         { layer: 6 },
   mains:       { layer: 7 },
+  joues:       { layer: 7.5 }, // crème solaire
   tete:        { layer: 8 },
   yeux:        { layer: 9 },
   tenue:       { layer: 10 }, // tenu à la main (parapluie)
@@ -43,6 +44,12 @@ const CLOTHES = {
   moufles:        { zone: 'mains',   tags: ['neige', 'froid'] },
   'apres-ski':    { zone: 'pieds',   tags: ['neige'] },
   echarpe:        { zone: 'cou',     tags: ['neige', 'froid'] }, // un plus dans la neige, jamais exigé
+  casquette:      { zone: 'tete',    tags: ['soleil', 'chaud'] },
+  chapeau:        { zone: 'tete',    tags: ['soleil', 'chaud'] },
+  lunettes:       { zone: 'yeux',    tags: ['soleil', 'chaud'] },
+  teeshirt:       { zone: 'haut',    tags: ['chaud', 'soleil'] },
+  short:          { zone: 'bas',     tags: ['chaud'] },
+  creme:          { zone: 'joues',   tags: ['soleil', 'chaud'], gesture: 'frotter' }, // un plus, jamais exigé : on la frotte sur les joues
 };
 
 /* --- Temps qu'il fait.
@@ -65,6 +72,20 @@ const WEATHERS = {
     miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte'],
     bad: { sandales: 'grelotte' },
     win: 'bonhomme',
+  },
+  soleil: { // soleil doux (printemps, automne)
+    seasons: ['printemps', 'automne'],
+    need: [['lunettes'], ['casquette', 'chapeau']],
+    miss: ['ebloui', 'ebloui'],
+    bad: {},
+    win: 'bulles',
+  },
+  chaud: { // grand soleil d'été
+    seasons: ['ete'],
+    need: [['casquette', 'chapeau'], ['lunettes'], ['sandales']],
+    miss: ['ebloui', 'ebloui', 'brule'],
+    bad: { manteau: 'sueur', cire: 'sueur', bonnet: 'sueur', moufles: 'sueur', echarpe: 'sueur', 'apres-ski': 'sueur' },
+    win: 'glace',
   },
 };
 

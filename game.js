@@ -144,8 +144,9 @@ function startRound() {
   Scope.reset(); clearHelp(); backInside();
   // remise à zéro explicite : défaire la portée ne suffit pas quand une animation en a écrasé une autre
   // (overwrite:'auto'), le personnage pouvait rester invisible après une sortie réussie
-  gsap.set([persoEl, $('.battant', porteEl), ...$$('.couette, .nose-drop, .icicle', persoEl)], { clearProps: 'transform,opacity,visibility' });
-  gsap.set($$('.wet, .wet-feet', persoEl), { autoAlpha: 0 });
+  gsap.set([persoEl, $('.battant', porteEl), ...$$('.couette, .nose-drop, .icicle, .sweat, .arm-d, .hand-d, .boule', persoEl)], { clearProps: 'transform,opacity,visibility' });
+  gsap.set($$('.wet, .wet-feet, .visor, .fan, .glace', persoEl), { autoAlpha: 0 });
+  $$('.tube').forEach(n => n.remove());
   game.weather = pickWeather(); game.last = game.weather; game.round++;
   game.season = pick(WEATHERS[game.weather].seasons);
   game.worn = {}; game.phase = 'habille'; game.lastScene = null;
@@ -159,7 +160,11 @@ function startRound() {
 
 function drawWindow() {
   $('.dehors-vue', fenetreEl).innerHTML = outsideSVG(game.weather, game.season);
-  fenetreEl.classList.toggle('froid', ['neige', 'froid'].includes(game.weather));
+  const cold = ['neige', 'froid'].includes(game.weather), hot = game.weather === 'chaud';
+  fenetreEl.classList.toggle('froid', cold);
+  const th = $('.thermo', fenetreEl);
+  th.classList.toggle('hidden', !cold && !hot);
+  th.innerHTML = cold || hot ? thermoSVG(hot) : '';
 }
 
 function buildWardrobe(ids = wardrobeFor()) {

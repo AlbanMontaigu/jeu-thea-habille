@@ -39,6 +39,8 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .buee { position: absolute; inset: 0; opacity: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, .15), rgba(255, 255, 255, .7)); }
 .fenetre.froid .buee { opacity: 1; }
+.thermo { position: absolute; top: 1.5vmin; right: 1.5vmin; width: 4.5vmin; height: 11vmin; }
+.thermo svg { width: 100%; height: 100%; display: block; }
 .reel { position: absolute; top: 1vmin; left: 1vmin; font-size: 5vmin; line-height: 1;
   filter: drop-shadow(0 .3vmin .3vmin rgba(0, 0, 0, .25)); }
 
@@ -74,11 +76,18 @@ body[data-phase="dehors"] .room { visibility: hidden; }
   background: #7fa8d8; box-shadow: inset 0 .6vmin 0 rgba(255, 255, 255, .35); }
 .bonhomme { position: absolute; right: 4%; bottom: 3%; height: 42%; aspect-ratio: 100 / 140; }
 .bonhomme svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tube { position: absolute; left: 0; top: 0; z-index: 5; cursor: grab; }
+.tube svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.bulle { position: absolute; left: 0; top: 0; width: 5vmin; height: 5vmin; border-radius: 50%;
+  border: .4vmin solid rgba(255, 255, 255, .9); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .9) 0 12%, rgba(190, 230, 255, .25) 13%); }
+.vague { position: absolute; left: 0; top: 0; width: 4vmin; height: 8vmin; }
 .puff { position: absolute; left: 0; top: 0; width: 3vmin; height: 3vmin; border-radius: 50%; background: rgba(255, 255, 255, .9); }
 
 /* ---------- Décor qui bouge tout seul ---------- */
 .rain { animation: rain .45s linear infinite; }
 .snow { animation: rain 5s linear infinite; }
+.sun-rays { transform-box: fill-box; transform-origin: center; animation: spin 12s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rain { to { transform: translate(0, 300px); } }
 .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 1.4s ease-out infinite; }
 @keyframes ripple { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }

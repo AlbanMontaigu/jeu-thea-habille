@@ -5,7 +5,7 @@ https://habille.montaigu.org (pas encore en ligne) — le personnage (Théa en a
 ## Fichiers (où chercher)
 
 - `game.js` : **moteur** — état (`game`), manches (`startRound`, `pickWeather`, `wardrobeFor`), fenêtre, armoire, expressions (`setFace`, `idleFace`), aide (`armHelp`), étoiles, démarrage. Briques GSAP reprises de la cuisine : `Scope`, `later`, `fly`, `drag`, `pop` / `popIn` / `bump`, `sparkle`, `splash`, `party`.
-- `gestures.js` : mettre (`wear`), enlever (`takeOff`, `tapPerso` = la plus petite zone touchée), réagir (`react`), la porte.
+- `gestures.js` : mettre (`wear`), crème solaire (`rubCream` : tube draggable sur la joue, frotter = distance glissée, tape = étale tout seul), enlever (`takeOff`, `tapPerso` = la plus petite zone touchée), réagir (`react`), la porte.
 - `scenes.js` : `verdict()` (indispensable manquant d'abord, puis contresens), sortie (`goOut` → `outside` → `comeBack` / `win`), et les scènes : `GAGS` (dehors), `AFTER` (de retour dans la chambre), `WINS`.
 - `content.js` : **contenu** — `AVATAR` (cheveux, peau, yeux), `ZONES`, `CLOTHES`, `WEATHERS` (`need`, `miss`, `bad`, `win`, `seasons`), `LEVELS`, `SETTINGS`.
 - `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier. `WEAR.<id>` (porté, repère 0 0 260 360), `WEAR_BACK` (morceau derrière la tête), `ICON.<id>` (armoire), `FACES`, `ZONE_PT` / `ZONE_BOX`, `characterSVG`, `outsideSVG(temps, saison, large)`, `doorSVG`.
@@ -24,7 +24,7 @@ https://habille.montaigu.org (pas encore en ligne) — le personnage (Théa en a
 
 ## Tester (obligatoire avant mise en ligne)
 
-- `node tools/play-check.js --only pluie --level 1 2>&1 | tail -20` : joue réussite, chaque indispensable manquant (bonne conséquence, il rentre, ce qui manque clignote, jamais de « faux »), contresens, glisser et taper pour enlever.
+- `node tools/play-check.js --only pluie --level 1 2>&1 | tail -20` : joue réussite, crème solaire (à vitesse réelle, sinon le repli à 5 s masque un frottement cassé), chaque indispensable manquant (bonne conséquence, il rentre, ce qui manque clignote, jamais de « faux »), contresens, glisser et taper pour enlever.
 - `node tools/overlap-check.js --only pluie --level 1 --size 1280x800,768x1024 2>&1 | tail -20` pendant le dev (sans filtre = suite complète, gros changement seulement) : chevauchements et cibles ≥ 12 vmin sur 6 tailles, chambre / habillé / dehors / retour, avec le vrai 🔄 du kit.
 - Dans un test Playwright, `page.evaluate(() => { gsap.globalTimeline.timeScale(20); })` **avec accolades** : renvoyer la timeline fait boucler la sérialisation.
 

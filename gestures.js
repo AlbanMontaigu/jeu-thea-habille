@@ -27,6 +27,7 @@ function toggle(id) {
 function wear(id) {
   const zone = CLOTHES[id].zone, old = game.worn[zone], slot = slotOf(id);
   if (old) takeOff(old);
+  if (CLOTHES[id].gesture === 'frotter') return rubCream(id);
   game.worn[zone] = id;
   slot.classList.add('sur-lui');
   sound('pop');
@@ -44,10 +45,49 @@ function takeOff(id) {
   const from = zonePoint(zone);
   delete game.worn[zone];
   wearEls(id).forEach(n => { n.style.display = 'none'; });
+  $$('.tube', placeEl).forEach(n => n.remove());
   fly(art(id), from, centerOf(slot), { size: slotSize(id) * .7, endScale: 1.3 }).then(() => {
     if (!isWorn(id)) { slot.classList.remove('sur-lui'); pop(slot); }
   });
   setFace(idleFace());
+}
+
+/* crème solaire : le tube vole jusqu'à sa joue, puis on frotte (glisser le tube sur le visage).
+   Une tape sur le tube suffit (il étale tout seul), et si personne ne frotte, il étale tout seul au bout de 5 s. */
+function rubCream(id) {
+  const zone = CLOTHES[id].zone, slot = slotOf(id);
+  game.worn[zone] = id;
+  slot.classList.add('sur-lui');
+  sound('pop');
+  fly(art(id), centerOf(slot), zonePoint('joues'), { size: slotSize(id) * .7, endScale: 1 }).then(() => {
+    if (game.worn[zone] !== id) return;
+    const marks = wearEls(id);
+    marks.forEach(n => { n.style.display = ''; });
+    gsap.set(marks, { opacity: 0 });
+    const size = vm(12), pr = placeEl.getBoundingClientRect(), c = zonePoint('joues');
+    const tube = el('div', 'tube', art(id)); placeEl.appendChild(tube);
+    gsap.set(tube, { width: size, height: size, left: c.x - pr.left + vm(3), top: c.y - pr.top - size / 2 });
+    let done = 0, over = false;
+    const finish = () => {
+      if (over) return; over = true;
+      drg.kill();
+      const from = centerOf(tube); tube.remove();
+      gsap.to(marks, { opacity: .7, duration: .3 });
+      fly(art(id), from, centerOf(slot), { size: slotSize(id) * .7, endScale: 1 });
+      react(id);
+    };
+    const rub = d => { done = Math.min(1, done + d); gsap.set(marks, { opacity: done }); if (done >= 1) finish(); };
+    const auto = () => {
+      if (over) return;
+      drg.disable();
+      gsap.to(tube, { keyframes: { x: [0, -vm(16), 0, -vm(16), 0] }, duration: 1, ease: 'sine.inOut',
+        onUpdate() { rub(this.progress() - done + .001); }, onComplete: finish });
+    };
+    const drg = Draggable.create(tube, { type: 'x,y', minimumMovement: 4,
+      onDrag: Scope.bind(function () { poke(); rub(Math.hypot(this.deltaX, this.deltaY) / vm(70)); }),
+      onClick: Scope.bind(() => { poke(); auto(); }) })[0];
+    later(5, auto);
+  });
 }
 
 /* il réagit à ce qu'on lui met : sourire si c'est fait pour ce temps, moue si c'est un contresens */

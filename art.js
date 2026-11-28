@@ -14,12 +14,13 @@ const INK = '#5b3a29';
 const ZONE_PT = {
   tete: [130, 62], yeux: [130, 106], cou: [130, 150], mains: [173, 228], haut: [130, 190],
   manteau: [130, 200], bas: [130, 272], chaussettes: [130, 318], pieds: [130, 324], tenue: [130, 50],
+  joues: [130, 118],
   bouche: [130, 128], // pas une zone : d'où sort le souffle quand il a froid
 };
 const ZONE_BOX = { // [x1, y1, x2, y2] : où taper pour enlever
   tete: [78, 20, 182, 98], yeux: [96, 90, 164, 122], cou: [100, 134, 160, 172], mains: [70, 210, 190, 246],
   haut: [96, 150, 164, 236], manteau: [90, 146, 170, 266], bas: [100, 226, 160, 320],
-  chaussettes: [100, 296, 160, 334], pieds: [92, 280, 168, 340], tenue: [40, 0, 260, 90],
+  chaussettes: [100, 296, 160, 334], pieds: [92, 280, 168, 340], tenue: [40, 0, 260, 90], joues: [94, 112, 166, 132],
 };
 
 /* ---------- Vêtements portés ---------- */
@@ -70,6 +71,24 @@ const WEAR = {
     <path d="M133 206 L132 214 M138 205 L138 213 M143 205 L144 212" stroke="#c43c3c" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M100 142 Q130 160 160 142 L161 157 Q130 174 99 157 Z" fill="#ff5c5c" stroke="#c43c3c" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M112 149 L112 162 M124 153 L124 166 M148 151 L148 162 M130 180 L143 178 M132 193 L145 191" stroke="#fff" stroke-width="3.5"/>`,
+  casquette: `<path d="M84 88 Q84 42 130 42 Q176 42 176 88 Z" fill="#ffb703" stroke="#c98a00" stroke-width="3"/>
+    <path d="M130 44 L130 86 M106 50 Q100 68 102 86 M154 50 Q160 68 158 86" stroke="#c98a00" stroke-width="2" fill="none"/>
+    <ellipse cx="130" cy="88" rx="52" ry="9" fill="#e08e00" stroke="#c98a00" stroke-width="2.5"/><circle cx="130" cy="42" r="5" fill="#c98a00"/>`,
+  chapeau: `<path d="M98 80 Q98 42 130 42 Q162 42 162 80 Z" fill="#f6d77a" stroke="#c9a640" stroke-width="3"/>
+    <path d="M98 72 Q130 80 162 72 L162 80 Q130 88 98 80 Z" fill="#ff6fa5"/>
+    <ellipse cx="130" cy="82" rx="74" ry="14" fill="#f6d77a" stroke="#c9a640" stroke-width="3"/>
+    <path d="M98 80 Q130 90 162 80" stroke="#c9a640" stroke-width="2" fill="none"/>`,
+  lunettes: `<path d="M86 100 L101 103 M174 100 L159 103" stroke="#2b2b40" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="100" y="94" width="27" height="21" rx="10" fill="#2b2b40"/><rect x="133" y="94" width="27" height="21" rx="10" fill="#2b2b40"/>
+    <path d="M126 102 Q130 98 134 102" stroke="#2b2b40" stroke-width="3.5" fill="none"/>
+    <path d="M105 100 L111 98 M138 100 L144 98" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`,
+  teeshirt: `${sleeve('#4fb8ee', '#2a8cc4', 24, .38)}
+    <path d="M104 150 Q130 144 156 150 L159 238 Q130 244 101 238 Z" fill="#4fb8ee" stroke="#2a8cc4" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M116 150 Q130 160 144 150" stroke="#2a8cc4" stroke-width="3" fill="none"/>
+    <circle cx="130" cy="192" r="10" fill="#ffd23f"/><path d="M130 174 L130 178 M130 206 L130 210 M112 192 L116 192 M144 192 L148 192 M117 179 L120 182 M140 202 L143 205 M143 179 L140 182 M120 202 L117 205" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>`,
+  short: `<path d="M103 224 L157 224 L160 264 L134 264 L130 244 L126 264 L100 264 Z" fill="#2ec4b6" stroke="#1d8c82" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M103 232 L157 232" stroke="#1d8c82" stroke-width="2.5"/>`,
+  creme: `<g fill="#fff" opacity=".85"><ellipse cx="104" cy="119" rx="11" ry="6"/><ellipse cx="156" cy="119" rx="11" ry="6"/><circle cx="130" cy="112" r="3.5"/></g>`,
   bonnet: `<path d="M83 94 Q82 38 130 38 Q178 38 177 94 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M104 50 Q100 70 102 90 M130 40 L130 90 M156 50 Q160 70 158 90" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="78" y="82" width="104" height="18" rx="9" fill="#2a6db4"/>
@@ -103,6 +122,21 @@ const ICON = {
     <path d="M58 50 L70 88 L54 92 L46 54 Z" fill="#ff5c5c" stroke="#c43c3c" stroke-width="3" stroke-linejoin="round"/>
     <path d="M24 38 L24 54 M40 42 L40 58 M74 40 L74 54 M50 70 L63 66 M53 82 L66 78" stroke="#fff" stroke-width="4"/>
     <path d="M55 92 L54 99 M61 90 L61 98 M67 89 L68 96" stroke="#c43c3c" stroke-width="3" stroke-linecap="round"/>`,
+  casquette: `<path d="M18 64 Q18 18 54 18 Q90 18 90 64 Z" fill="#ffb703" stroke="#c98a00" stroke-width="3"/>
+    <path d="M54 20 L54 62 M36 26 Q30 44 32 62 M72 26 Q78 44 76 62" stroke="#c98a00" stroke-width="2.5" fill="none"/>
+    <path d="M18 62 Q4 66 4 76 Q30 80 56 70 Z" fill="#e08e00" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/><circle cx="54" cy="18" r="5" fill="#c98a00"/>`,
+  chapeau: `<path d="M28 58 Q28 20 50 20 Q72 20 72 58 Z" fill="#f6d77a" stroke="#c9a640" stroke-width="3"/>
+    <path d="M28 48 Q50 56 72 48 L72 58 Q50 66 28 58 Z" fill="#ff6fa5"/>
+    <ellipse cx="50" cy="62" rx="46" ry="14" fill="#f6d77a" stroke="#c9a640" stroke-width="3"/><path d="M28 58 Q50 70 72 58" stroke="#c9a640" stroke-width="2" fill="none"/>`,
+  lunettes: `<path d="M4 44 L16 48 M96 44 L84 48" stroke="#2b2b40" stroke-width="4" stroke-linecap="round"/>
+    <rect x="12" y="36" width="34" height="28" rx="13" fill="#2b2b40"/><rect x="54" y="36" width="34" height="28" rx="13" fill="#2b2b40"/>
+    <path d="M45 46 Q50 40 55 46" stroke="#2b2b40" stroke-width="4" fill="none"/><path d="M19 44 L27 41 M61 44 L69 41" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`,
+  teeshirt: `<path d="M32 16 Q50 24 68 16 L92 30 L82 48 L72 42 L72 90 Q50 96 28 90 L28 42 L18 48 L8 30 Z" fill="#4fb8ee" stroke="#2a8cc4" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M38 17 Q50 28 62 17" stroke="#2a8cc4" stroke-width="3" fill="none"/><circle cx="50" cy="56" r="10" fill="#ffd23f"/>`,
+  short: `<path d="M14 22 L86 22 L92 80 L56 80 L50 50 L44 80 L8 80 Z" fill="#2ec4b6" stroke="#1d8c82" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14 32 L86 32" stroke="#1d8c82" stroke-width="3"/>`,
+  creme: `<rect x="30" y="20" width="40" height="64" rx="10" fill="#fff" stroke="#7fb8e0" stroke-width="3"/><rect x="40" y="8" width="20" height="14" rx="3" fill="#ff8c1a"/>
+    <circle cx="50" cy="52" r="11" fill="#ffd23f"/><path d="M50 34 L50 38 M50 66 L50 70 M32 52 L36 52 M64 52 L68 52" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>`,
   bonnet: `<path d="M16 72 Q14 18 50 18 Q86 18 84 72 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M34 26 Q30 46 32 66 M50 20 L50 66 M66 26 Q70 46 68 66" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="10" y="62" width="80" height="18" rx="9" fill="#2a6db4"/><circle cx="50" cy="16" r="10" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
@@ -126,10 +160,12 @@ const FACES = {
     <path class="icicle" d="M131 119 L136 119 L133.5 128 Z" fill="#dff4ff" stroke="#8fd3ff" stroke-width="1.5" stroke-linejoin="round"/>`,
   ebloui: `<path d="M106 106 L122 104 M138 104 L154 106" stroke="${A.eyes}" stroke-width="3.6" stroke-linecap="round"/>
     <path d="M104 98 L110 101 M156 98 L150 101" stroke="${A.eyes}" stroke-width="2.5" stroke-linecap="round"/><path d="M122 128 Q130 124 138 128" ${MOUTH}/>`,
-  sueur: `<circle cx="130" cy="100" r="44" fill="#ff5a5a" opacity=".22"/>
-    <path d="M107 106 Q114 102 121 106 M139 106 Q146 102 153 106" stroke="${A.eyes}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-    <path d="M120 124 Q130 138 140 124 Z" fill="#b04a5a"/><path d="M126 130 Q130 142 136 131 Z" fill="#ff8fa3"/>
-    <path class="sweat" d="M92 82 Q88 90 92 93 Q96 90 92 82Z M170 86 Q166 94 170 97 Q174 94 170 86Z" fill="#9fdcff" stroke="#5bb6ec" stroke-width="1.2"/>`,
+  sueur: `<circle cx="130" cy="100" r="44" fill="#ff5a5a" opacity=".3"/>
+    <ellipse cx="104" cy="121" rx="10" ry="6.5" fill="#ff4d6d" opacity=".7"/><ellipse cx="156" cy="121" rx="10" ry="6.5" fill="#ff4d6d" opacity=".7"/>
+    ${eye(114, 107)}${eye(146, 107)}<path d="M106 105 Q114 98 122 105 Z M138 105 Q146 98 154 105 Z" fill="${A.skin}"/>
+    <path d="M106 105 L122 105 M138 105 L154 105" stroke="${A.eyes}" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="130" cy="130" rx="8" ry="7" fill="#b04a5a"/><path d="M124 133 Q130 148 136 133 Z" fill="#ff8fa3" stroke="#e8709f" stroke-width="1.5"/>
+    <path class="sweat" d="M90 78 Q84 90 90 94 Q96 90 90 78Z M170 80 Q164 92 170 96 Q176 92 170 80Z M118 62 Q113 72 118 75 Q123 72 118 62Z" fill="#9fdcff" stroke="#5bb6ec" stroke-width="1.5"/>`,
   perplexe: `<g class="pupils">${eye(114, 107)}${eye(146, 105)}</g><path d="M138 92 Q146 84 154 92" stroke="${A.hairShade}" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M120 129 Q128 127 140 131" ${MOUTH}/>
     <path class="huh" d="M196 40 Q196 26 208 26 Q220 26 220 38 Q220 46 210 50 L210 58 M210 66 L210 68" stroke="#8e6bff" stroke-width="6" fill="none" stroke-linecap="round"/>`,
@@ -157,11 +193,13 @@ function characterSVG() {
       <path d="M96 300 Q91 310 96 313 Q101 310 96 300Z M164 300 Q159 310 164 313 Q169 310 164 300Z M130 306 Q126 314 130 317 Q134 314 130 306Z"/>
       <path d="M100 340 Q114 334 128 340 M132 340 Q146 334 160 340" fill="none" stroke-width="3" stroke-linecap="round"/></g>
     <rect x="121" y="132" width="18" height="24" fill="${A.skin}"/>
-    <path d="M106 160 L88 224 M154 160 L172 224" stroke="${A.skin}" stroke-width="15" stroke-linecap="round"/>
+    <path d="M106 160 L88 224" stroke="${A.skin}" stroke-width="15" stroke-linecap="round"/>
+    <path class="arm-d" d="M154 160 L172 224" stroke="${A.skin}" stroke-width="15" stroke-linecap="round"/>
     <path d="M106 152 Q130 146 154 152 L156 232 Q130 238 104 232 Z" fill="${A.under}" stroke="${A.underTrim}" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M114 152 Q130 164 146 152" stroke="${A.underTrim}" stroke-width="2.5" fill="none"/>
     ${L('haut', 'manteau')}
-    <g class="hands"><circle cx="87" cy="228" r="9.5" ${SK}/><circle cx="173" cy="228" r="9.5" ${SK}/></g>
+    <g class="hands"><circle cx="87" cy="228" r="9.5" ${SK}/><circle class="hand-d" cx="173" cy="228" r="9.5" ${SK}/></g>
+
     ${L('cou', 'mains')}
     ${Object.keys(WEAR_BACK).filter(id => CLOTHES[id]).map(id => `<g class="wear" data-id="${id}" style="display:none">${WEAR_BACK[id]}</g>`).join('')}
     <g class="head">
@@ -176,7 +214,14 @@ function characterSVG() {
         <path d="M90 96 Q86 104 90 107 Q94 104 90 96Z M170 96 Q166 104 170 107 Q174 104 170 96Z" fill="#7ec8ff"/>
       </g>
     </g>
-    ${L('tete', 'yeux', 'tenue')}
+    ${L('joues', 'tete', 'yeux', 'tenue')}
+<g class="glace" style="visibility:hidden;opacity:0"><path d="M80 222 L94 222 L87 246 Z" fill="#e8b46a" stroke="#b5813c" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M82 226 L91 234 M92 226 L84 236" stroke="#b5813c" stroke-width="1.5"/>
+      <g class="boule"><circle cx="87" cy="214" r="11" fill="#ff9ec4" stroke="#e8709f" stroke-width="2"/><circle cx="84" cy="210" r="2.5" fill="#fff" opacity=".7"/></g></g>
+    <g class="visor" style="visibility:hidden;opacity:0"><path d="M154 162 Q192 140 176 98" stroke="${A.skin}" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <ellipse cx="158" cy="90" rx="24" ry="8" transform="rotate(-8 158 90)" ${SK}/></g>
+    <g class="fan" style="visibility:hidden;opacity:0"><path d="M60 150 L44 114 A38 38 0 0 1 84 112 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M60 150 L52 113 M60 150 L64 111 M60 150 L75 111" stroke="#e0a800" stroke-width="2"/><rect x="57" y="148" width="6" height="16" rx="3" fill="#8a5a3b"/></g>
   </g>
 </svg>`;
 }
@@ -224,7 +269,8 @@ function outsideSVG(w, season, wide = false) {
   return `<svg viewBox="${wide ? '-110 40 520 260' : '0 0 300 300'}" preserveAspectRatio="xMidYMax slice">
   <defs><linearGradient id="sky-${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs>
   <rect x="${x0}" width="${x1 - x0}" height="300" fill="url(#sky-${w})"/>
-  ${grey ? '' : `<circle class="sun" cx="70" cy="64" r="30" fill="#ffd23f"/>`}
+  ${grey ? '' : `<g class="sun-rays" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-opacity="1">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${70 + Math.cos(a) * 38} ${64 + Math.sin(a) * 38} L${70 + Math.cos(a) * 50} ${64 + Math.sin(a) * 50}"/>`; }).join('')}</g>
+  <circle class="sun" cx="70" cy="64" r="${w === 'chaud' ? 34 : 28}" fill="${w === 'chaud' ? '#ffc21a' : '#ffd23f'}"/>`}
   <g class="clouds">${cloud(30, 60, 1, grey ? '#7d8fa3' : '#fff')}${cloud(170, 40, 1.3, grey ? '#94a5b7' : '#fff')}${grey ? cloud(110, 90, .9, '#6f8196') : ''}</g>
   <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${GROUND[season]}"/>
   <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${GROUND[season]}" opacity=".7" style="mix-blend-mode:multiply"/>
@@ -260,6 +306,13 @@ function snowmanSVG() {
     <path d="M36 52 Q50 60 64 52 L64 58 Q50 66 36 58 Z" fill="#2ec4b6"/><path d="M36 22 L64 22 L60 6 L40 6 Z" fill="#333"/><rect x="32" y="20" width="36" height="5" rx="2" fill="#333"/>
     <circle cx="50" cy="66" r="2.5" fill="#333"/><circle cx="50" cy="76" r="2.5" fill="#333"/></g>
 </svg>`;
+}
+
+/* ---------- Thermomètre de la fenêtre (viewBox 0 0 40 100) : pas de chiffres, juste la couleur et le niveau ---------- */
+function thermoSVG(hot) {
+  const c = hot ? '#ff4d4d' : '#3a8dde', top = hot ? 14 : 62;
+  return `<svg viewBox="0 0 40 100"><rect x="12" y="6" width="16" height="74" rx="8" fill="#fff" stroke="#999" stroke-width="3"/>
+  <rect x="16" y="${top}" width="8" height="${78 - top}" rx="4" fill="${c}"/><circle cx="20" cy="82" r="13" fill="${c}" stroke="#999" stroke-width="3"/></svg>`;
 }
 
 const STAR = c => `<svg viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38Z" fill="${c}" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`;
