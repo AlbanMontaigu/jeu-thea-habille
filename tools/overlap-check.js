@@ -1,4 +1,5 @@
-// Contrôle des chevauchements : node tools/overlap-check.js [--only pluie,neige] [--size 1280x800] [--shots DIR]
+// Contrôle des chevauchements : node tools/overlap-check.js [--only pluie,neige] [--level 1] [--size 1280x800] [--shots DIR]
+// Pendant le dev : TOUJOURS ciblé (--only, --level, --size). Sans filtre = suite complète, seulement pour un gros changement.
 // Ouvre le jeu dans Chrome sans écran, sur 6 tailles (paysage et portrait, tablette et téléphone), et pour
 // chaque temps : chambre au départ, tout dans l'armoire porté, la scène dehors (conséquence drôle puis réussite),
 // le retour dans la chambre. Vérifie qu'AUCUN bouton du kit (🌈, plein écran, 🔄, numéro de build) ne touche
@@ -13,6 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const SHOTS = opt('--shots'), ONLY = (opt('--only') || '').split(',').filter(Boolean);
+const ONLY_LVL = (opt('--level') || '').split(',').filter(Boolean).map(Number);
 let VIEWPORTS = [
   [1280, 800, 'tablette 16:10 paysage'], [1024, 768, 'tablette 4:3 paysage'], [1180, 820, 'iPad Air paysage'],
   [800, 1280, 'tablette 16:10 portrait'], [768, 1024, 'tablette 4:3 portrait'], [915, 412, 'téléphone paysage'],
@@ -101,6 +103,7 @@ const PAGE_HELPERS = () => {
     for (const wid of ids) {
       if (ONLY.length && !ONLY.includes(wid)) continue;
       for (const lvl of levels) {
+        if (ONLY_LVL.length && !ONLY_LVL.includes(lvl)) continue;
         const tag = `${wid}-n${lvl}`;
         await page.evaluate(([wid, lvl]) => { game.level = lvl; game.forced = wid; game.round = 0; startRound(); }, [wid, lvl]);
         await page.waitForTimeout(150);

@@ -25,7 +25,7 @@ https://habille.montaigu.org (pas encore en ligne) — le personnage (Théa en a
 ## Tester (obligatoire avant mise en ligne)
 
 - `node tools/play-check.js --only pluie --level 1 2>&1 | tail -20` : joue réussite, chaque indispensable manquant (bonne conséquence, il rentre, ce qui manque clignote, jamais de « faux »), contresens, glisser et taper pour enlever.
-- `node tools/overlap-check.js [--only pluie] 2>&1 | tail -20` : chevauchements et cibles ≥ 12 vmin sur 6 tailles, chambre / habillé / dehors / retour, avec le vrai 🔄 du kit.
+- `node tools/overlap-check.js --only pluie --level 1 --size 1280x800,768x1024 2>&1 | tail -20` pendant le dev (sans filtre = suite complète, gros changement seulement) : chevauchements et cibles ≥ 12 vmin sur 6 tailles, chambre / habillé / dehors / retour, avec le vrai 🔄 du kit.
 - Dans un test Playwright, `page.evaluate(() => { gsap.globalTimeline.timeScale(20); })` **avec accolades** : renvoyer la timeline fait boucler la sérialisation.
 
 ## Mise en ligne
