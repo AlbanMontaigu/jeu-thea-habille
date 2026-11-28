@@ -144,8 +144,8 @@ function startRound() {
   Scope.reset(); clearHelp(); backInside();
   // remise à zéro explicite : défaire la portée ne suffit pas quand une animation en a écrasé une autre
   // (overwrite:'auto'), le personnage pouvait rester invisible après une sortie réussie
-  gsap.set([persoEl, $('.battant', porteEl), ...$$('.couette, .nose-drop', persoEl)], { clearProps: 'transform,opacity,visibility' });
-  gsap.set($$('.wet', persoEl), { autoAlpha: 0 });
+  gsap.set([persoEl, $('.battant', porteEl), ...$$('.couette, .nose-drop, .icicle', persoEl)], { clearProps: 'transform,opacity,visibility' });
+  gsap.set($$('.wet, .wet-feet', persoEl), { autoAlpha: 0 });
   game.weather = pickWeather(); game.last = game.weather; game.round++;
   game.season = pick(WEATHERS[game.weather].seasons);
   game.worn = {}; game.phase = 'habille'; game.lastScene = null;

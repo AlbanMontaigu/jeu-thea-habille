@@ -11,7 +11,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 - **L'armoire** : taper un vêtement, il vole sur le personnage (le glisser marche aussi). Taper un vêtement porté (sur lui ou dans l'armoire) : il retourne dans l'armoire.
 - **La porte** : il sort.
   - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
-  - Tenue réussie : scène joyeuse (il saute dans les flaques), confettis, une étoile, puis un autre temps.
+  - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige), confettis, une étoile, puis un autre temps.
 - Aide : au bout de 10 s sans rien faire, l'indispensable qui manque brille ; à 20 s il sautille.
 - Raccourcis : `#w=pluie` (premier temps imposé), `#n=2` (niveau).
 
@@ -20,7 +20,9 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 | Étape | État |
 |---|---|
 | Prototype : la pluie, 4 vêtements (parapluie, ciré, bottes de pluie, bonnet), « trempé », « saute dans les flaques » | ✅ à valider sur la tablette |
-| Pluie complète (« splotch » dans les flaques), neige, soleil, chaud, frais, froid | à faire |
+| Pluie complète : bottes de pluie (niveau 2), « splotch » dans la flaque si sandales, baskets ou pieds nus (il vide ses chaussures en rentrant) | ✅ |
+| Neige : bonnet, manteau, moufles, après-ski (+ écharpe en plus) ; « grelotte » (nez rouge, glaçon, il souffle sur ses doigts) ; réussite = bonhomme de neige | ✅ à valider sur la tablette |
+| Soleil, chaud, frais, froid | à faire |
 | Niveaux 2 et 3 (intrus, ordre de superposition, temps mélangés), accessoires bonus | à faire |
 | Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
 

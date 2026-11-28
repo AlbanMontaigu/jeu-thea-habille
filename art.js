@@ -14,6 +14,7 @@ const INK = '#5b3a29';
 const ZONE_PT = {
   tete: [130, 62], yeux: [130, 106], cou: [130, 150], mains: [173, 228], haut: [130, 190],
   manteau: [130, 200], bas: [130, 272], chaussettes: [130, 318], pieds: [130, 324], tenue: [130, 50],
+  bouche: [130, 128], // pas une zone : d'où sort le souffle quand il a froid
 };
 const ZONE_BOX = { // [x1, y1, x2, y2] : où taper pour enlever
   tete: [78, 20, 182, 98], yeux: [96, 90, 164, 122], cou: [100, 134, 160, 172], mains: [70, 210, 190, 246],
@@ -38,6 +39,7 @@ const boot = (x, flip, c, line, top = 284) => {
 const WEAR_BACK = {
   parapluie: `<path transform="rotate(-6 173 228)" d="M173 50 L173 238 Q173 252 163 252 Q154 252 154 243" stroke="#555" stroke-width="5" fill="none" stroke-linecap="round"/>`,
 };
+const mirror = g => g + `<g transform="translate(260 0) scale(-1 1)">${g}</g>`; // pied / main gauche → les deux
 const WEAR = {
   parapluie: `<g transform="rotate(-6 173 228)">
     <path d="M93 52 Q173 -14 253 52 Q233 42 213 52 Q193 42 173 52 Q153 42 133 52 Q113 42 93 52 Z" fill="#ff5d73" stroke="#c93a50" stroke-width="3" stroke-linejoin="round"/>
@@ -51,6 +53,23 @@ const WEAR = {
     <rect x="124" y="184" width="12" height="5" rx="2.5" fill="#8a5a3b"/><rect x="124" y="208" width="12" height="5" rx="2.5" fill="#8a5a3b"/><rect x="124" y="232" width="12" height="5" rx="2.5" fill="#8a5a3b"/>
     <path d="M104 214 L122 214 M138 214 L156 214" stroke="#d9a400" stroke-width="3" stroke-linecap="round"/>`,
   'bottes-pluie': boot(119, false, '#34b36a', '#1f7a45') + boot(119, true, '#34b36a', '#1f7a45'),
+  sandales: mirror(`<ellipse cx="113" cy="332" rx="18" ry="5" fill="#c98b55" stroke="#8a5a3b" stroke-width="2"/>
+    <path d="M102 324 Q112 316 122 323 M108 331 L118 319" stroke="#ff8fb1" stroke-width="4.5" stroke-linecap="round" fill="none"/>`),
+  baskets: mirror(`<path d="M128 313 L128 326 Q128 335 117 335 L96 335 Q89 335 91 327 Q95 316 106 313 Z" fill="#ff7a59" stroke="#c4492b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M92 330 L127 330" stroke="#fff" stroke-width="4"/><path d="M108 316 L114 322 M115 314 L121 320" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`),
+  'apres-ski': mirror(boot(119, false, '#8e6bff', '#5a3fc0', 292) + `<ellipse cx="119" cy="291" rx="18" ry="8" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`),
+  manteau: `<path d="M98 148 Q130 140 162 148 L168 266 Q130 274 92 266 Z" fill="#e94f64" stroke="#b0303f" stroke-width="3" stroke-linejoin="round"/>
+    ${sleeve('#e94f64', '#b0303f', 26)}
+    <path d="M96 182 Q130 190 164 182 M95 212 Q130 220 165 212 M94 242 Q130 250 166 242 M92 196 L84 194 M168 196 L176 194" stroke="#b0303f" stroke-width="2.5" fill="none"/>
+    <path d="M130 156 L130 270" stroke="#fff" stroke-width="3"/>
+    <path d="M104 151 Q130 168 156 151 Q152 141 130 145 Q108 141 104 151Z" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
+  moufles: mirror(`<ellipse cx="79" cy="227" rx="5.5" ry="7.5" fill="#2ec4b6" stroke="#1d8c82" stroke-width="2.5"/>
+    <path d="M78 220 Q78 210 88 210 Q98 210 98 222 L98 238 Q98 247 88 247 Q78 247 78 238 Z" fill="#2ec4b6" stroke="#1d8c82" stroke-width="2.5"/>
+    <rect x="77" y="207" width="22" height="7" rx="3.5" fill="#fff" stroke="#d6dde6" stroke-width="1.5"/>`),
+  echarpe: `<path d="M140 154 L148 204 L132 206 L127 158 Z" fill="#ff5c5c" stroke="#c43c3c" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M133 206 L132 214 M138 205 L138 213 M143 205 L144 212" stroke="#c43c3c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M100 142 Q130 160 160 142 L161 157 Q130 174 99 157 Z" fill="#ff5c5c" stroke="#c43c3c" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M112 149 L112 162 M124 153 L124 166 M148 151 L148 162 M130 180 L143 178 M132 193 L145 191" stroke="#fff" stroke-width="3.5"/>`,
   bonnet: `<path d="M83 94 Q82 38 130 38 Q178 38 177 94 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M104 50 Q100 70 102 90 M130 40 L130 90 M156 50 Q160 70 158 90" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="78" y="82" width="104" height="18" rx="9" fill="#2a6db4"/>
@@ -68,6 +87,22 @@ const ICON = {
   'bottes-pluie': `<g fill="#34b36a" stroke="#1f7a45" stroke-width="3" stroke-linejoin="round">
     <path d="M18 18 L40 18 L40 78 Q41 90 30 90 L8 90 Q2 90 4 82 Q8 76 18 76 Z"/><path d="M60 18 L82 18 L82 76 Q92 76 96 82 Q98 90 92 90 L70 90 Q59 90 60 78 Z"/></g>
     <rect x="15" y="13" width="28" height="9" rx="4.5" fill="#1f7a45"/><rect x="57" y="13" width="28" height="9" rx="4.5" fill="#1f7a45"/>`,
+  sandales: `<g transform="rotate(-8 30 60)"><ellipse cx="30" cy="62" rx="16" ry="30" fill="#c98b55" stroke="#8a5a3b" stroke-width="3"/><path d="M16 46 Q30 36 44 46 M18 66 Q30 58 42 66" stroke="#ff8fb1" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+    <g transform="rotate(8 70 60)"><ellipse cx="70" cy="62" rx="16" ry="30" fill="#c98b55" stroke="#8a5a3b" stroke-width="3"/><path d="M56 46 Q70 36 84 46 M58 66 Q70 58 82 66" stroke="#ff8fb1" stroke-width="7" stroke-linecap="round" fill="none"/></g>`,
+  baskets: `<g transform="translate(0 4)"><path d="M28 30 L46 30 L46 62 Q46 76 32 76 L8 76 Q0 76 2 66 Q6 54 28 48 Z" fill="#ff7a59" stroke="#c4492b" stroke-width="3" stroke-linejoin="round"/><path d="M3 70 L45 70" stroke="#fff" stroke-width="5"/><path d="M28 40 L36 46 M34 34 L42 40" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(100 14) scale(-1 1)"><path d="M28 30 L46 30 L46 62 Q46 76 32 76 L8 76 Q0 76 2 66 Q6 54 28 48 Z" fill="#ff7a59" stroke="#c4492b" stroke-width="3" stroke-linejoin="round"/><path d="M3 70 L45 70" stroke="#fff" stroke-width="5"/><path d="M28 40 L36 46 M34 34 L42 40" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`,
+  'apres-ski': `<g fill="#8e6bff" stroke="#5a3fc0" stroke-width="3" stroke-linejoin="round">
+    <path d="M16 26 L40 26 L40 78 Q41 90 30 90 L8 90 Q1 90 3 82 Q7 74 16 74 Z"/><path d="M60 26 L84 26 L84 74 Q93 74 97 82 Q99 90 92 90 L70 90 Q59 90 60 78 Z"/></g>
+    <ellipse cx="28" cy="24" rx="17" ry="9" fill="#fff" stroke="#d6dde6" stroke-width="2"/><ellipse cx="72" cy="24" rx="17" ry="9" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
+  manteau: `<path d="M30 14 Q50 8 70 14 L88 32 L82 60 L76 54 L78 94 Q50 100 22 94 L24 54 L18 60 L12 32 Z" fill="#e94f64" stroke="#b0303f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 40 Q50 46 76 40 M23 62 Q50 68 77 62 M22 82 Q50 88 78 82" stroke="#b0303f" stroke-width="2.5" fill="none"/><path d="M50 22 L50 96" stroke="#fff" stroke-width="3"/>
+    <path d="M30 16 Q50 30 70 16 Q66 8 50 11 Q34 8 30 16Z" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
+  moufles: `<g fill="#2ec4b6" stroke="#1d8c82" stroke-width="3"><ellipse cx="12" cy="46" rx="7" ry="11"/><path d="M14 36 Q14 18 30 18 Q46 18 46 36 L46 66 Q46 80 30 80 Q14 80 14 66 Z"/>
+    <ellipse cx="88" cy="46" rx="7" ry="11"/><path d="M54 36 Q54 18 70 18 Q86 18 86 36 L86 66 Q86 80 70 80 Q54 80 54 66 Z"/></g>
+    <rect x="12" y="76" width="36" height="11" rx="5.5" fill="#fff" stroke="#d6dde6" stroke-width="2"/><rect x="52" y="76" width="36" height="11" rx="5.5" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
+  echarpe: `<path d="M10 30 Q50 46 90 30 L90 48 Q50 64 10 48 Z" fill="#ff5c5c" stroke="#c43c3c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 50 L70 88 L54 92 L46 54 Z" fill="#ff5c5c" stroke="#c43c3c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 38 L24 54 M40 42 L40 58 M74 40 L74 54 M50 70 L63 66 M53 82 L66 78" stroke="#fff" stroke-width="4"/>
+    <path d="M55 92 L54 99 M61 90 L61 98 M67 89 L68 96" stroke="#c43c3c" stroke-width="3" stroke-linecap="round"/>`,
   bonnet: `<path d="M16 72 Q14 18 50 18 Q86 18 84 72 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M34 26 Q30 46 32 66 M50 20 L50 66 M66 26 Q70 46 68 66" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="10" y="62" width="80" height="18" rx="9" fill="#2a6db4"/><circle cx="50" cy="16" r="10" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
@@ -85,9 +120,10 @@ const FACES = {
   trempe: `<path d="M108 101 L119 106 L108 111 M152 101 L141 106 L152 111" stroke="${A.eyes}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M117 130 Q121 125 125 130 Q129 135 133 130 Q137 125 141 130" ${MOUTH}/>
     <path class="nose-drop" d="M130 117 Q125 126 130 129 Q135 126 130 117Z" fill="#7ec8ff" stroke="#4aa3e8" stroke-width="1.5"/>`,
-  grelotte: `<g class="pupils">${eye(114, 106)}${eye(146, 106)}</g><circle cx="130" cy="116" r="6.5" fill="#ff6b6b"/>
-    <rect x="118" y="124" width="24" height="9" rx="3" fill="#fff" stroke="#6a8fc0" stroke-width="2"/><path d="M122 124 L122 133 M126 124 L126 133 M130 124 L130 133 M134 124 L134 133 M138 124 L138 133" stroke="#6a8fc0" stroke-width="1.5"/>
-    <path class="icicle" d="M127 121 L133 121 L130 136 Z" fill="#dff4ff" stroke="#8fd3ff" stroke-width="1.5" stroke-linejoin="round"/>`,
+  grelotte: `<g class="pupils">${eye(114, 104)}${eye(146, 104)}</g><path d="M106 97 L120 92 M154 97 L140 92" stroke="${A.hairShade}" stroke-width="3" stroke-linecap="round"/>
+    <rect x="117" y="130" width="26" height="9" rx="3" fill="#fff" stroke="#6a8fc0" stroke-width="2"/><path d="M121.5 130 L121.5 139 M126 130 L126 139 M130.5 130 L130.5 139 M135 130 L135 139 M139.5 130 L139.5 139" stroke="#6a8fc0" stroke-width="1.5"/>
+    <circle cx="130" cy="114" r="6.5" fill="#ff6b6b"/>
+    <path class="icicle" d="M131 119 L136 119 L133.5 128 Z" fill="#dff4ff" stroke="#8fd3ff" stroke-width="1.5" stroke-linejoin="round"/>`,
   ebloui: `<path d="M106 106 L122 104 M138 104 L154 106" stroke="${A.eyes}" stroke-width="3.6" stroke-linecap="round"/>
     <path d="M104 98 L110 101 M156 98 L150 101" stroke="${A.eyes}" stroke-width="2.5" stroke-linecap="round"/><path d="M122 128 Q130 124 138 128" ${MOUTH}/>`,
   sueur: `<circle cx="130" cy="100" r="44" fill="#ff5a5a" opacity=".22"/>
@@ -117,6 +153,9 @@ function characterSVG() {
     ${L('chaussettes')}
     <path d="M106 226 L154 226 L156 250 Q143 257 132 246 L128 246 Q117 257 104 250 Z" fill="${A.under}" stroke="${A.underTrim}" stroke-width="2.5" stroke-linejoin="round"/>
     ${L('bas', 'pieds')}
+    <g class="wet-feet" style="visibility:hidden;opacity:0" fill="#7ec8ff" stroke="#4aa3e8" stroke-width="1.5">
+      <path d="M96 300 Q91 310 96 313 Q101 310 96 300Z M164 300 Q159 310 164 313 Q169 310 164 300Z M130 306 Q126 314 130 317 Q134 314 130 306Z"/>
+      <path d="M100 340 Q114 334 128 340 M132 340 Q146 334 160 340" fill="none" stroke-width="3" stroke-linecap="round"/></g>
     <rect x="121" y="132" width="18" height="24" fill="${A.skin}"/>
     <path d="M106 160 L88 224 M154 160 L172 224" stroke="${A.skin}" stroke-width="15" stroke-linecap="round"/>
     <path d="M106 152 Q130 146 154 152 L156 232 Q130 238 104 232 Z" fill="${A.under}" stroke="${A.underTrim}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -166,6 +205,12 @@ function weatherFx(w, x0 = 0, x1 = 300) {
     for (let i = 0; i < n; i++) { const x = x0 + (i * 47) % (x1 - x0) + 4, y = (i * 83) % 300; r += `<path d="M${x} ${y} l-5 14 M${x} ${y - 300} l-5 14"/>`; }
     return `<g class="rain" stroke="#e8f2ff" stroke-width="2.6" stroke-linecap="round" opacity=".85">${r}</g>`;
   }
+  if (w === 'neige') {
+    let f = '';
+    const n = Math.round(30 * (x1 - x0) / 300);
+    for (let i = 0; i < n; i++) { const x = x0 + (i * 53) % (x1 - x0) + 3, y = (i * 71) % 300, r = 2 + (i % 3) * .8; f += `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y - 300}" r="${r}"/>`; }
+    return `<g class="snow" fill="#fff" opacity=".95">${f}</g>`;
+  }
   return '';
 }
 /* wide : la grande scène dehors (plus large que la fenêtre, pour un écran en paysage) */
@@ -184,6 +229,7 @@ function outsideSVG(w, season, wide = false) {
   <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${GROUND[season]}"/>
   <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${GROUND[season]}" opacity=".7" style="mix-blend-mode:multiply"/>
   ${puddles}
+  ${w === 'neige' ? `<ellipse cx="60" cy="262" rx="46" ry="12" fill="#fff"/><ellipse cx="170" cy="282" rx="40" ry="9" fill="#fff"/><ellipse cx="${x1 - 50}" cy="250" rx="50" ry="12" fill="#fff"/>` : ''}
   ${treeSVG(season)}
   ${weatherFx(w, x0, x1)}
 </svg>`;
@@ -199,6 +245,20 @@ function doorSVG() {
     <rect x="22" y="24" width="56" height="64" rx="5" fill="none" stroke="#b5622b" stroke-width="3"/>
     <rect x="22" y="104" width="56" height="80" rx="5" fill="none" stroke="#b5622b" stroke-width="3"/>
     <circle cx="76" cy="100" r="6" fill="#ffd23f" stroke="#b58a00" stroke-width="2"/></g>
+</svg>`;
+}
+
+/* ---------- Bonhomme de neige (viewBox 0 0 100 140) : 3 boules + déco, qui apparaissent l'une après l'autre ---------- */
+function snowmanSVG() {
+  return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMax meet">
+  <circle class="b1" cx="50" cy="110" r="28" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>
+  <circle class="b2" cx="50" cy="68" r="20" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>
+  <g class="b3"><circle cx="50" cy="36" r="15" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>
+    <circle cx="44" cy="32" r="2.5" fill="#333"/><circle cx="56" cy="32" r="2.5" fill="#333"/><path d="M50 37 L64 40 L50 41 Z" fill="#ff8c1a"/>
+    <path d="M42 44 Q50 48 58 44" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+  <g class="deco"><path d="M31 64 L10 50 M69 64 L90 50" stroke="#7a5236" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M36 52 Q50 60 64 52 L64 58 Q50 66 36 58 Z" fill="#2ec4b6"/><path d="M36 22 L64 22 L60 6 L40 6 Z" fill="#333"/><rect x="32" y="20" width="36" height="5" rx="2" fill="#333"/>
+    <circle cx="50" cy="66" r="2.5" fill="#333"/><circle cx="50" cy="76" r="2.5" fill="#333"/></g>
 </svg>`;
 }
 

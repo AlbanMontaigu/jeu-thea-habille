@@ -7,9 +7,9 @@
 /* La tenue va-t-elle ? Un indispensable qui manque d'abord (c'est la leçon), puis un contresens. */
 function verdict() {
   const w = WEATHERS[game.weather], worn = wornIds(), ng = needs();
+  const bad = worn.filter(id => w.bad[id]); // les contresens retournent dans l'armoire au retour, dans tous les cas
   for (let i = 0; i < ng.length; i++)
-    if (!ng[i].some(id => worn.includes(id))) return { gag: w.miss[i], fix: ng[i].filter(id => CLOTHES[id]), remove: [] };
-  const bad = worn.filter(id => w.bad[id]);
+    if (!ng[i].some(id => worn.includes(id))) return { gag: w.miss[i], fix: ng[i].filter(id => CLOTHES[id]), remove: bad };
   if (bad.length) return { gag: w.bad[bad[0]], fix: [], remove: bad };
   return { win: w.win };
 }
@@ -29,6 +29,7 @@ function goOut() {
 /* la scène dehors : il arrive de la gauche, puis la scène drôle ou joyeuse */
 function outside(v) {
   $('.dehors-vue', dehorsEl).innerHTML = outsideSVG(game.weather, game.season, true);
+  $('.dehors-deco', dehorsEl).replaceChildren();
   $('.dehors-perso', dehorsEl).appendChild(persoEl);
   dehorsEl.classList.remove('hidden'); document.body.dataset.phase = 'dehors';
   setFace('neutre');
@@ -89,6 +90,21 @@ function rainOn(n = 14) {
   });
 }
 
+/* petits nuages de souffle qui sortent de sa bouche (il a froid) */
+function puffs(n = 3, to = null) {
+  const m = zonePoint('bouche');
+  Scope.run(() => {
+    for (let i = 0; i < n; i++) {
+      const p = el('div', 'puff'); fx.appendChild(p);
+      const dx = to ? to.x - m.x : rand(-vm(4), vm(4)), dy = to ? to.y - m.y : -vm(10);
+      gsap.fromTo(p, { x: m.x, y: m.y, xPercent: -50, yPercent: -50, scale: .4, opacity: .9 },
+        { x: m.x + dx, y: m.y + dy, scale: 1.6, opacity: 0, duration: .9, delay: i * .35, ease: 'power1.out', onComplete: () => p.remove() });
+    }
+  });
+}
+/* il grelotte (tout le corps tremble vite) */
+const shiver = (tl, d = 1, pos) => tl.to(persoEl, { keyframes: { x: [0, -4, 4, -4, 4, -3, 3, 0] }, duration: .35, repeat: Math.round(d / .35) - 1, ease: 'none' }, pos);
+
 /* ====== Conséquences drôles (dehors) ====== */
 const GAGS = {
   /* pas de parapluie ni de ciré sous la pluie : trempé, cheveux collés, goutte au bout du nez */
@@ -98,6 +114,23 @@ const GAGS = {
       .to($$('.wet', persoEl), { autoAlpha: 1, duration: .3 }, '<')
       .to($$('.couette', persoEl), { rotation: -30, transformOrigin: '90% 8%', duration: .6, ease: 'bounce.out' }, '<')
       .fromTo($$('.nose-drop', persoEl), { scale: .5, transformOrigin: '50% 0%' }, { scale: 1.3, duration: .35, repeat: 3, yoyo: true }, '<.2');
+  },
+  /* sandales, baskets ou pieds nus dans la flaque : SPLOTCH, les pieds trempés */
+  splotch(tl) {
+    tl.add(() => { const f = el('div', 'flaque'); $('.dehors-deco', dehorsEl).appendChild(f); popIn(f); })
+      .to(persoEl, { y: -vm(10), duration: .3, ease: 'power2.out' }, '+=.3')
+      .to(persoEl, { y: 0, duration: .25, ease: 'power2.in' })
+      .add(() => { const f = zonePoint('pieds'); splash(f.x, f.y, 16); sound('splash'); setFace('trempe'); })
+      .to($$('.wet-feet', persoEl), { autoAlpha: 1, duration: .2 }, '<')
+      .to(persoEl, { keyframes: { scaleY: [1, .92, 1.04, 1] }, duration: .4, transformOrigin: '50% 100%' })
+      .to({}, { duration: .5 });
+  },
+  /* pas de bonnet, de manteau, de moufles ou d'après-ski dans la neige : nez rouge, glaçon, il grelotte */
+  grelotte(tl) {
+    tl.add(() => setFace('grelotte'), '+=.4')
+      .fromTo($$('.icicle', persoEl), { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: .6, ease: 'back.out(2)' }, '<');
+    shiver(tl, 1.4, '<');
+    tl.add(() => puffs(3));
   },
 };
 
@@ -112,6 +145,23 @@ const AFTER = {
       .to($$('.couette', persoEl), { rotation: 0, duration: .4, ease: 'back.out(2)' }, '<')
       .add(() => setFace('moue'));
   },
+  /* il vide l'eau de ses chaussures, un pied puis l'autre */
+  splotch(tl) {
+    tl.add(() => setFace('moue'));
+    [-1, 1].forEach(side => {
+      tl.to(persoEl, { rotation: 8 * side, duration: .2, transformOrigin: '50% 100%' })
+        .add(() => { const f = zonePoint('pieds'); for (let i = 0; i < 6; i++) later(i * .06, () => splash(f.x - side * vm(5), f.y, 3)); })
+        .to(persoEl, { rotation: 0, duration: .25 }, '+=.45');
+    });
+    tl.to($$('.wet-feet', persoEl), { autoAlpha: 0, duration: .3 });
+  },
+  /* il souffle sur ses doigts pour les réchauffer, puis ça va mieux */
+  grelotte(tl) {
+    shiver(tl, .7);
+    tl.add(() => puffs(4, zonePoint('mains')))
+      .to($$('.icicle', persoEl), { scaleY: 0, duration: .5 }, '+=1')
+      .add(() => setFace('moue'));
+  },
 };
 
 /* ====== Scènes joyeuses (dehors) ====== */
@@ -124,5 +174,18 @@ const WINS = {
         .to(persoEl, { y: 0, duration: .24, ease: 'power2.in' })
         .add(() => { const f = zonePoint('pieds'); splash(f.x, f.y, 12); sound('splash'); });
     }
+  },
+  /* il fait un bonhomme de neige : trois boules qui roulent en place, puis la déco */
+  bonhomme(tl) {
+    const b = el('div', 'bonhomme', snowmanSVG()); $('.dehors-deco', dehorsEl).appendChild(b);
+    gsap.set($$('.b1, .b2, .b3, .deco', b), { scale: 0, transformOrigin: '50% 100%' });
+    tl.add(() => setFace('sourire'))
+      .to(persoEl, { x: -vm(14), duration: .4, ease: 'power1.out' });
+    $$('.b1, .b2, .b3, .deco', b).forEach(part => {
+      tl.to(part, { scale: 1, duration: .35, ease: 'back.out(2.5)' })
+        .add(() => sound('pop'), '<')
+        .to(persoEl, { y: -vm(3), duration: .12, yoyo: true, repeat: 1 }, '<');
+    });
+    tl.add(() => sparkle(centerOf(b).x, centerOf(b).y, 10));
   },
 };

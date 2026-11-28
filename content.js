@@ -36,7 +36,13 @@ const CLOTHES = {
   parapluie:      { zone: 'tenue',   tags: ['pluie'] },
   cire:           { zone: 'manteau', tags: ['pluie'] },
   'bottes-pluie': { zone: 'pieds',   tags: ['pluie'] },
+  sandales:       { zone: 'pieds',   tags: ['chaud'] },
+  baskets:        { zone: 'pieds',   tags: ['frais', 'soleil'] },
   bonnet:         { zone: 'tete',    tags: ['neige', 'froid'] },
+  manteau:        { zone: 'manteau', tags: ['neige', 'froid'] },
+  moufles:        { zone: 'mains',   tags: ['neige', 'froid'] },
+  'apres-ski':    { zone: 'pieds',   tags: ['neige'] },
+  echarpe:        { zone: 'cou',     tags: ['neige', 'froid'] }, // un plus dans la neige, jamais exigé
 };
 
 /* --- Temps qu'il fait.
@@ -50,8 +56,15 @@ const WEATHERS = {
     seasons: ['printemps', 'automne'],
     need: [['parapluie', 'cire'], ['bottes-pluie']],
     miss: ['trempe', 'splotch'],
-    bad: {},
+    bad: { sandales: 'splotch', baskets: 'splotch' },
     win: 'flaques',
+  },
+  neige: {
+    seasons: ['hiver'],
+    need: [['bonnet'], ['manteau'], ['moufles'], ['apres-ski']],
+    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte'],
+    bad: { sandales: 'grelotte' },
+    win: 'bonhomme',
   },
 };
 
