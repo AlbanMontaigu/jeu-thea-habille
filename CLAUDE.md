@@ -1,6 +1,6 @@
 # Habille-moi
 
-https://habille.montaigu.org (pas encore en ligne) — le personnage (Théa en avatar dessiné) attend devant la fenêtre ; on l'habille selon le temps qu'il fait, puis il sort par la porte. Tenue qui ne va pas = petite scène drôle dehors, il rentre tout seul, on répare. Jamais de « faux ». Règles, contenu, état d'avancement : `README.md`.
+https://habille.montaigu.org — le personnage (Théa en avatar dessiné) attend devant la fenêtre ; on l'habille selon le temps qu'il fait, puis il sort par la porte. Tenue qui ne va pas = petite scène drôle dehors, il rentre tout seul, on répare. Jamais de « faux ». Règles, contenu, état d'avancement : `README.md`.
 
 ## Fichiers (où chercher)
 
@@ -30,7 +30,7 @@ https://habille.montaigu.org (pas encore en ligne) — le personnage (Théa en a
 
 ## Mise en ligne
 
-Pas encore en ligne. Prévu : app Coolify `habille` (projet `thea`, build static depuis le dépôt public), ingress cloudflared + CNAME — à faire par Clawd, jamais ici.
+`python3 ../jeux-thea/tools/build.py .`, commit, `git push`, puis `python3 ~/.openclaw/scripts/coolify-deploy.py habille` (Coolify construit depuis le dépôt ; pas de webhook). L'app Coolify `habille` (projet `thea`), l'ingress cloudflared et le CNAME sont l'affaire de Clawd, jamais d'ici.
 
 <!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
 ## Consignes communes aux jeux de Théa
