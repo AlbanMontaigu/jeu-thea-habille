@@ -1,0 +1,260 @@
+/* ====== Habille-moi : moteur ======
+   État, manches, fenêtre, armoire, expressions, aide, étoiles, démarrage.
+   Gestes (mettre, enlever, porte) : gestures.js. Sortie, conséquences drôles, réussites : scenes.js.
+   Pile (docs/FRAMEWORK.md § 2, 6) : GSAP pour tout ce qui réagit à l'enfant (Draggable, timelines,
+   delayedCall), Howler pour les bruitages, canvas-confetti pour la fête. */
+gsap.registerPlugin(Draggable, MotionPathPlugin);
+gsap.defaults({ overwrite: 'auto' });
+
+/* ====== Raccourcis ====== */
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const centerOf = node => { const r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const VM = () => Math.min(innerWidth, innerHeight) / 100; // 1 vmin en px
+const vm = n => n * VM();
+const hitTest = (x, y, target, pad = 30) => {
+  const r = target.getBoundingClientRect();
+  return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+};
+const fx = $('#fx'), persoEl = $('#perso'), placeEl = $('#perso-place'), armoireEl = $('#armoire'),
+  porteEl = $('#porte'), fenetreEl = $('#fenetre'), dehorsEl = $('#dehors'), etoilesEl = $('#etoiles');
+
+/* ====== Portée d'une manche (gsap.context, FRAMEWORK § 6.8) ======
+   Tout ce qu'une manche lance (animations, minuteries, Draggable) s'arrête d'un coup au changement de manche. */
+const Scope = {
+  ctx: gsap.context(() => {}),
+  reset() { this.ctx.revert(); this.ctx = gsap.context(() => {}); fx.replaceChildren(); },
+  run(fn) { let r; this.ctx.add(() => { r = fn(); }); return r; },
+  bind(fn) {
+    const c = this.ctx, scope = this;
+    return function (...a) { if (c !== scope.ctx) return; let r; c.add(() => { r = fn.apply(this, a); }); return r; };
+  },
+};
+const later = (s, fn) => Scope.run(() => gsap.delayedCall(s, Scope.bind(fn)));
+
+/* ====== Petites animations communes (data:'pop' : le test de chevauchement les termine avant de mesurer) ====== */
+const pop = node => Scope.run(() => gsap.fromTo(node, { scale: .6 }, { scale: 1, duration: .35, ease: 'back.out(3)', data: 'pop' }));
+const popIn = (nodes, delay = 0, stagger = 0) => Scope.run(() =>
+  gsap.from(nodes, { scale: 0, duration: .4, ease: 'back.out(2.5)', delay, stagger, data: 'pop' }));
+const bump = node => Scope.run(() =>
+  gsap.to(node, { keyframes: { rotation: [0, -6, 6, 0], scale: [1, 1.04, 1.04, 1] }, duration: .45, data: 'pop' }));
+
+const SPARK_COLORS = ['#ffd23f', '#ff8fb1', '#7ed4ff', '#9be38a', '#ffb703'];
+function sparkle(x, y, n = 8) {
+  Scope.run(() => {
+    for (let i = 0; i < n; i++) {
+      const s = el('div', 'spark', STAR(pick(SPARK_COLORS))); fx.appendChild(s);
+      const a = (i / n) * Math.PI * 2, d = rand(60, 140);
+      gsap.fromTo(s, { x, y, xPercent: -50, yPercent: -50 },
+        { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, scale: .3, rotation: 180, opacity: 0, duration: .9, ease: 'power2.out', onComplete: () => s.remove() });
+    }
+  });
+}
+/* gouttes d'eau qui giclent autour d'un point (flaque, ébrouement) */
+function splash(x, y, n = 10, up = true) {
+  Scope.run(() => {
+    for (let i = 0; i < n; i++) {
+      const d = el('div', 'drop'); fx.appendChild(d);
+      const a = up ? Math.PI * (1 + i / (n - 1)) : (i / n) * Math.PI * 2, r = rand(vm(6), vm(14));
+      gsap.fromTo(d, { x, y, xPercent: -50, yPercent: -50, scale: rand(.7, 1.3) },
+        { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, opacity: 0, duration: .6, ease: 'power2.out', onComplete: () => d.remove() });
+    }
+  });
+}
+function party() {
+  if (typeof confetti !== 'function') return;
+  const opts = { particleCount: 70, spread: 75, startVelocity: 55, disableForReducedMotion: true,
+    colors: ['#ff5c93', '#ffd23f', '#2ec4b6', '#8e6bff', '#ff9f1c', '#6ad35a', '#4fb8ee'] };
+  confetti({ ...opts, angle: 60, origin: { x: 0, y: .75 } });
+  confetti({ ...opts, angle: 120, origin: { x: 1, y: .75 } });
+}
+
+/* Fait voler un dessin en arc (MotionPath). .then(fn) : fn à l'arrivée, jamais si la manche a changé. */
+function fly(html, from, to, { size = 14, dur = .55, endScale = 1 } = {}) {
+  const f = el('div', 'flyer', html); fx.appendChild(f);
+  f.style.width = f.style.height = size + 'vmin';
+  const arrive = [];
+  const lift = -Math.min(vm(25), Math.abs(to.x - from.x) * 0.35 + vm(6));
+  Scope.run(() => {
+    gsap.set(f, { x: from.x, y: from.y, xPercent: -50, yPercent: -50 });
+    gsap.timeline({ onComplete: () => { f.remove(); arrive.forEach(fn => fn()); } })
+      .to(f, { duration: dur, ease: 'power1.inOut', motionPath: { path: [{ x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) + lift }, to], curviness: 1 } }, 0)
+      .to(f, { duration: dur, keyframes: { scale: [1, 1.1, endScale], rotation: [0, -12, 0] } }, 0);
+  });
+  return { then(fn) { arrive.push(Scope.bind(fn)); } };
+}
+
+/* Prendre un objet : une tape suffit, le glisser jusqu'à la cible marche aussi (Draggable).
+   Lâché ailleurs : il revient doucement à sa place, sans punition. */
+function drag(node, { target, onDrop }) {
+  const back = () => gsap.to(node, { x: 0, y: 0, scale: 1, duration: .35, ease: 'back.out(2)' });
+  const drop = () => { gsap.set(node, { x: 0, y: 0, scale: 1 }); if (onDrop() === false) { back(); bump(node); } };
+  return Draggable.create(node, {
+    type: 'x,y', zIndexBoost: true, minimumMovement: 12,
+    onPress: Scope.bind(() => gsap.to(node, { scale: 1.12, duration: .1 })),
+    onRelease: Scope.bind(function () { if (!this.isDragging) gsap.to(node, { scale: 1, duration: .15 }); }),
+    onClick: Scope.bind(drop),
+    onDragEnd: Scope.bind(function () { if (hitTest(this.pointerX, this.pointerY, target())) drop(); else back(); }),
+  })[0];
+}
+
+/* ====== Sons (Howler) : bruitages seulement, le jeu se comprend sans ====== */
+const SND = {};
+function sound(n) {
+  try { if (!SND[n]) SND[n] = new Howl({ src: [`sounds/${n}.wav`], volume: .55 }); SND[n].play(); } catch (e) { /* sans son, tant pis */ }
+}
+
+/* ====== État ====== */
+const game = {
+  level: 1,          // 1, 2, 3
+  weather: null,     // id dans WEATHERS
+  season: null,      // printemps | ete | automne | hiver
+  worn: {},          // zone → id du vêtement porté
+  phase: 'habille',  // habille | dehors
+  last: null,        // temps de la manche d'avant (jamais deux fois de suite)
+  forced: null,      // #w=pluie : premier temps imposé
+  round: 0,
+  stars: 0,
+  lastScene: null,   // dernière scène jouée (lue par les tests)
+};
+
+/* indispensables de la manche : au niveau 1, seulement le premier groupe */
+const needs = () => { const w = WEATHERS[game.weather]; return game.level === 1 ? w.need.slice(0, 1) : w.need; };
+const wornIds = () => Object.values(game.worn);
+
+function pickWeather() {
+  if (game.forced && WEATHERS[game.forced] && game.round === 0) return game.forced;
+  const ids = Object.keys(WEATHERS);
+  const choices = ids.filter(w => w !== game.last);
+  return pick(choices.length ? choices : ids);
+}
+
+/* armoire : les indispensables (toutes leurs variantes) + des intrus, mélangés */
+function wardrobeFor() {
+  const need = needs().flat().filter(id => CLOTHES[id]);
+  const others = shuffle(Object.keys(CLOTHES).filter(id => !need.includes(id)));
+  return shuffle([...need, ...others.slice(0, Math.max(0, LEVELS[game.level].wardrobe - need.length))]);
+}
+
+function startRound() {
+  Scope.reset(); clearHelp(); backInside();
+  // remise à zéro explicite : défaire la portée ne suffit pas quand une animation en a écrasé une autre
+  // (overwrite:'auto'), le personnage pouvait rester invisible après une sortie réussie
+  gsap.set([persoEl, $('.battant', porteEl), ...$$('.couette, .nose-drop', persoEl)], { clearProps: 'transform,opacity,visibility' });
+  gsap.set($$('.wet', persoEl), { autoAlpha: 0 });
+  game.weather = pickWeather(); game.last = game.weather; game.round++;
+  game.season = pick(WEATHERS[game.weather].seasons);
+  game.worn = {}; game.phase = 'habille'; game.lastScene = null;
+  $$('.wear', persoEl).forEach(g => { g.style.display = 'none'; });
+  drawWindow();
+  buildWardrobe();
+  setFace(idleFace(), true);
+  lookAtWindow();
+  armHelp();
+}
+
+function drawWindow() {
+  $('.dehors-vue', fenetreEl).innerHTML = outsideSVG(game.weather, game.season);
+  fenetreEl.classList.toggle('froid', ['neige', 'froid'].includes(game.weather));
+}
+
+function buildWardrobe(ids = wardrobeFor()) {
+  const portrait = innerHeight > innerWidth;
+  const cols = portrait ? Math.min(ids.length, 5) : 2;
+  armoireEl.style.setProperty('--cols', cols);
+  armoireEl.style.setProperty('--rows', Math.ceil(ids.length / cols));
+  armoireEl.replaceChildren(...ids.map(id => {
+    const d = el('div', 'habit', art(id)); d.dataset.id = id;
+    Scope.run(() => drag(d, { target: () => persoEl, onDrop: () => toggle(id) }));
+    return d;
+  }));
+  popIn($$('.habit', armoireEl), .1, .06);
+}
+
+/* ====== Le personnage ====== */
+let faceNow = 'neutre';
+function setFace(name, instant = false) {
+  if (name === faceNow && !instant) return;
+  faceNow = name;
+  $$('.face', persoEl).forEach(f => {
+    const on = f.dataset.face === name;
+    if (instant) gsap.set(f, { autoAlpha: on ? 1 : 0 }); else gsap.to(f, { autoAlpha: on ? 1 : 0, duration: .15 });
+  });
+}
+/* visage « en attendant » : petite moue s'il fait froid et qu'il n'est pas encore couvert */
+function idleFace() {
+  const cold = ['neige', 'froid'].includes(game.weather);
+  return cold && needs().some(g => !g.some(id => wornIds().includes(id))) ? 'moue' : 'neutre';
+}
+/* il regarde la fenêtre (toujours à sa gauche) */
+function lookAtWindow() { Scope.run(() => gsap.fromTo($$('.pupils', persoEl), { x: 0 }, { x: -3, duration: .4, delay: .3 })); }
+
+/* ====== Aide : l'indispensable qui manque brille (≈ 10 s), puis sautille (≈ 20 s) ====== */
+let helpCalls = [], helpTween = null;
+function helpTargets() {
+  const worn = wornIds(), w = WEATHERS[game.weather];
+  const bad = worn.filter(id => w.bad[id]);
+  if (bad.length) return bad.map(slotOf).filter(Boolean);
+  const miss = needs().find(g => !g.some(id => worn.includes(id)));
+  if (miss) return miss.map(slotOf).filter(Boolean);
+  return [porteEl];
+}
+function clearHelp() {
+  helpCalls.forEach(c => c.kill()); helpCalls = [];
+  if (helpTween) { helpTween.progress(1).kill(); helpTween = null; }
+  $$('.aide').forEach(n => n.classList.remove('aide'));
+}
+function armHelp() {
+  clearHelp();
+  if (game.phase !== 'habille') return;
+  helpCalls.push(gsap.delayedCall(SETTINGS.helpSoftS, () => helpTargets().forEach(n => n.classList.add('aide'))));
+  helpCalls.push(gsap.delayedCall(SETTINGS.helpStrongS, () => {
+    const t = helpTargets(); t.forEach(n => n.classList.add('aide'));
+    helpTween = gsap.to(t, { y: -vm(1.5), duration: .3, repeat: -1, yoyo: true, repeatDelay: .4, ease: 'power1.out' });
+  }));
+}
+
+/* ====== Étoiles (gardées sur la tablette) ====== */
+function loadStars() { try { game.stars = +localStorage.getItem('habille.etoiles') || 0; } catch (e) { game.stars = 0; } }
+function saveStars() { try { localStorage.setItem('habille.etoiles', game.stars); } catch (e) { /* pas grave */ } }
+function drawStars() {
+  const big = Math.floor(game.stars / 5), small = game.stars % 5;
+  etoilesEl.replaceChildren(
+    ...Array.from({ length: Math.min(big, 6) }, () => el('span', 'gros', STAR('#ffb703'))),
+    ...Array.from({ length: small }, () => el('span', '', STAR('#ffd23f'))));
+}
+function addStar(from) {
+  game.stars++; saveStars();
+  const to = centerOf(etoilesEl);
+  fly(STAR('#ffd23f'), from, { x: to.x + vm(4), y: to.y }, { size: 9, dur: .8, endScale: .6 }).then(() => { drawStars(); pop(etoilesEl.lastChild); });
+}
+
+/* ====== Démarrage ====== */
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  game.forced = h.get('w');
+  const n = +h.get('n'); if (LEVELS[n]) game.level = n;
+}
+['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart', 'dragstart'].forEach(t =>
+  document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+
+let wakeLock = null;
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { /* pas grave */ }
+}
+document.addEventListener('pointerdown', keepAwake);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
+persoEl.innerHTML = characterSVG();
+porteEl.innerHTML = doorSVG();
+bindGestures();
+window.addEventListener('hashchange', () => { readHash(); game.round = 0; game.last = null; startRound(); });
+readHash(); loadStars(); drawStars();
+startRound();

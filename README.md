@@ -1,0 +1,41 @@
+# Habille-moi
+
+Jeu pour Théa (3 ans), sur tablette : le personnage attend devant la fenêtre, on l'habille selon le temps qu'il fait, puis il sort par la porte.
+Sans texte à lire, sans voix ; quelques bruitages, mais tout se comprend son coupé.
+
+But : reconnaître le temps et les saisons, la logique « s'il pleut, alors parapluie », et l'autonomie pour s'habiller le matin.
+
+## Comment on joue
+
+- **La fenêtre** montre le temps (pluie, flaques, nuages…) et la saison par l'arbre (fleurs au printemps, fruits l'été, feuilles rousses l'automne, branches nues l'hiver).
+- **L'armoire** : taper un vêtement, il vole sur le personnage (le glisser marche aussi). Taper un vêtement porté (sur lui ou dans l'armoire) : il retourne dans l'armoire.
+- **La porte** : il sort.
+  - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
+  - Tenue réussie : scène joyeuse (il saute dans les flaques), confettis, une étoile, puis un autre temps.
+- Aide : au bout de 10 s sans rien faire, l'indispensable qui manque brille ; à 20 s il sautille.
+- Raccourcis : `#w=pluie` (premier temps imposé), `#n=2` (niveau).
+
+## Avancement
+
+| Étape | État |
+|---|---|
+| Prototype : la pluie, 4 vêtements (parapluie, ciré, bottes de pluie, bonnet), « trempé », « saute dans les flaques » | ✅ à valider sur la tablette |
+| Pluie complète (« splotch » dans les flaques), neige, soleil, chaud, frais, froid | à faire |
+| Niveaux 2 et 3 (intrus, ordre de superposition, temps mélangés), accessoires bonus | à faire |
+| Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
+
+## Avatar
+
+Dessiné (jamais de photo, jamais le prénom écrit : dépôt public). Réglages en tête de `content.js` (`AVATAR`) : cheveux châtains mi-longs en deux couettes, peau claire, yeux marron.
+
+## Fichiers
+
+`index.html`, `style.css`, `game.js` (moteur), `gestures.js` (gestes), `scenes.js` (sortie, scènes drôles et joyeuses), `content.js` (données), `art.js` (dessins), `sounds/` (bruitages synthétisés par `tools/make-sounds.py`), `vendor/` (GSAP 3.15.1, Howler 2.2.4, canvas-confetti 1.9.4), `thea-kit.js` (kit commun, copie), `sw.js` + `manifest.json` + `icons/` (`tools/make-icons.js`), `tools/` (tests).
+
+## Tests
+
+```sh
+node tools/play-check.js --only pluie --level 1 2>&1 | tail -20   # parties jouées comme un enfant
+node tools/overlap-check.js 2>&1 | tail -20                       # chevauchements, 6 tailles d'écran
+```
+Dernière ligne : `VERDICT: OK` ou `VERDICT: FAIL`. `playwright-core` : `~/thea-jeux/node_modules`.

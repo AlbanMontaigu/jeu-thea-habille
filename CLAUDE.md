@@ -1,0 +1,77 @@
+# Habille-moi
+
+https://habille.montaigu.org (pas encore en ligne) — le personnage (Théa en avatar dessiné) attend devant la fenêtre ; on l'habille selon le temps qu'il fait, puis il sort par la porte. Tenue qui ne va pas = petite scène drôle dehors, il rentre tout seul, on répare. Jamais de « faux ». Règles, contenu, état d'avancement : `README.md`.
+
+## Fichiers (où chercher)
+
+- `game.js` : **moteur** — état (`game`), manches (`startRound`, `pickWeather`, `wardrobeFor`), fenêtre, armoire, expressions (`setFace`, `idleFace`), aide (`armHelp`), étoiles, démarrage. Briques GSAP reprises de la cuisine : `Scope`, `later`, `fly`, `drag`, `pop` / `popIn` / `bump`, `sparkle`, `splash`, `party`.
+- `gestures.js` : mettre (`wear`), enlever (`takeOff`, `tapPerso` = la plus petite zone touchée), réagir (`react`), la porte.
+- `scenes.js` : `verdict()` (indispensable manquant d'abord, puis contresens), sortie (`goOut` → `outside` → `comeBack` / `win`), et les scènes : `GAGS` (dehors), `AFTER` (de retour dans la chambre), `WINS`.
+- `content.js` : **contenu** — `AVATAR` (cheveux, peau, yeux), `ZONES`, `CLOTHES`, `WEATHERS` (`need`, `miss`, `bad`, `win`, `seasons`), `LEVELS`, `SETTINGS`.
+- `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier. `WEAR.<id>` (porté, repère 0 0 260 360), `WEAR_BACK` (morceau derrière la tête), `ICON.<id>` (armoire), `FACES`, `ZONE_PT` / `ZONE_BOX`, `characterSVG`, `outsideSVG(temps, saison, large)`, `doorSVG`.
+- `style.css` : grille de la chambre (paysage : fenêtre | personnage | porte | armoire ; portrait : fenêtre + personnage en haut, armoire + porte en bas). Les boutons du kit sont rangés dans la bande du haut (`TheaKit.dock`).
+- `sounds/` : bruitages fabriqués par `tools/make-sounds.py` (synthèse, aucune voix).
+- `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), howler (2.2.4), confetti (1.9.4). Jamais ouvert.
+- `sw.js` : hors ligne. `VERSION` écrite par `python3 ../jeux-thea/tools/build.py .` (avant chaque commit), un nouveau fichier va dans `FILES`. Ne met jamais en cache un autre domaine (météo).
+- `thea-kit.js` : copie du kit commun, ne pas modifier ici (FRAMEWORK § 9).
+
+## Règles du moteur
+
+- Tout ce qu'une manche lance vit dans sa portée (`Scope`) et s'arrête au changement de manche. Attente : `later(s, fn)`, jamais `setTimeout`. Rappel d'événement : `Scope.bind(fn)`.
+- `startRound` remet à zéro **explicitement** le personnage et la porte (`clearProps`) : défaire la portée ne suffit pas quand une animation en a écrasé une autre.
+- Ajouter un temps ou un vêtement = `content.js` + `art.js` (+ une scène dans `scenes.js` si nouvelle conséquence). Le moteur ne bouge pas.
+- Une zone = une seule pièce ; en mettre une autre renvoie la première dans l'armoire.
+
+## Tester (obligatoire avant mise en ligne)
+
+- `node tools/play-check.js --only pluie --level 1 2>&1 | tail -20` : joue réussite, chaque indispensable manquant (bonne conséquence, il rentre, ce qui manque clignote, jamais de « faux »), contresens, glisser et taper pour enlever.
+- `node tools/overlap-check.js [--only pluie] 2>&1 | tail -20` : chevauchements et cibles ≥ 12 vmin sur 6 tailles, chambre / habillé / dehors / retour, avec le vrai 🔄 du kit.
+- Dans un test Playwright, `page.evaluate(() => { gsap.globalTimeline.timeScale(20); })` **avec accolades** : renvoyer la timeline fait boucler la sérialisation.
+
+## Mise en ligne
+
+Pas encore en ligne. Prévu : app Coolify `habille` (projet `thea`, build static depuis le dépôt public), ingress cloudflared + CNAME — à faire par Clawd, jamais ici.
+
+<!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
+## Consignes communes aux jeux de Théa
+
+> Bloc synchronisé : source `jeux-thea/docs/CLAUDE-commun.md`. **Ne pas le modifier dans un jeu** : modifier la source, puis `python3 ../jeux-thea/tools/sync.py` (depuis un jeu) ou `python3 tools/sync.py` (depuis `jeux-thea`).
+> Référence complète : `docs/FRAMEWORK.md` (copie synchronisée dans chaque dépôt). **La lire par section** (sommaire en tête), jamais en entière sans raison.
+
+### Pour qui
+Théa, **3 ans**, sur tablette. Elle ne lit pas.
+
+### Règles de conception (Alban, non négociables) → FRAMEWORK § 3
+- **Aucun texte à lire**, tout passe par l'image, l'animation et le geste.
+- **Pas de voix de synthèse** (ni `speechSynthesis`, ni voix générée). Bruitages permis, mais le jeu reste compréhensible son coupé.
+- **Jamais un bouton posé sur un élément de jeu**, ni un élément sur un autre (contrôlé par test).
+- **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
+- **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
+- **Chaque geste a un résultat visible.** Une tape suffit partout, le glisser marche aussi.
+- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
+
+### Pile technique → FRAMEWORK § 2, 5, 6
+- **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.
+- **GSAP 3.15.1** (cœur + Draggable + InertiaPlugin + MotionPathPlugin + Flip) pour toute animation qui réagit à l'enfant, tout enchaînement et tout glisser-déposer. Optionnels : Physics2DPlugin, MorphSVGPlugin.
+- **Howler.js 2.2.4** pour les bruitages, **canvas-confetti 1.9.4** pour la fête de fin.
+- Bibliothèques **copiées dans `vendor/`**, jamais chargées depuis un CDN (hors ligne + Cloudflare Access). Ajouter les nouveaux fichiers à `sw.js`.
+- Phaser / KAPLAY / PixiJS : non (KAPLAY seulement pour un futur jeu d'action). Rive / Lottie : non.
+- Kit commun `thea-kit.js` : **source dans `jeux-thea`**, copie dans chaque jeu, **jamais modifiée dans un jeu** (FRAMEWORK § 9).
+
+### Économie de tokens (obligatoire) → FRAMEWORK § 12
+1. Lire ce fichier, puis seulement la section utile de `docs/FRAMEWORK.md`.
+2. **Ne jamais lire en entier** un fichier de contenu (dessins, recettes, tableaux) : `grep -n` puis lire autour.
+3. **Ne jamais ouvrir `vendor/`, `node_modules/`.**
+4. **Ne jamais réécrire ce que la pile fait** : glisser → Draggable ; enchaînement → `gsap.timeline()` ; attente → `gsap.delayedCall()` ; déplacement dans le DOM → Flip ; son → Howler. Un `pointermove` fait main ou des `setTimeout` en cascade = signal d'alerte.
+5. Éditions ciblées, jamais réécrire un fichier entier. Un sujet par modification.
+6. **Tests ciblés, pas de bout en bout par réflexe** (règle d'or d'Alban, 28/11/2026) : une fonction ajoutée ou corrigée se teste *spécifiquement* (`--only <id>`, l'écran ou le geste touché). La suite complète (`play-check.js` sans filtre, `overlap-check.js` toutes tailles) **seulement pour un gros changement** (moteur, kit commun, mise en page, migration). Toujours ne lire que la fin (`… 2>&1 | tail -20`).
+7. Le contenu est déclaratif : ajouter une recette ou un tableau ne touche pas au moteur.
+8. Mettre à jour README + partie spécifique de ce `CLAUDE.md` quand la structure change.
+
+### Tests et mise en ligne → FRAMEWORK § 10, 11
+- **Aucune mise en ligne sans tests verts** (dernière ligne `VERDICT: OK`) : les tests *ciblés* sur ce qui a changé suffisent pour une petite modif (règle 6). `playwright-core` est installé dans `~/thea-jeux/node_modules` (Chrome : `/Applications/Google Chrome.app`).
+- Les nouveaux dessins restent à valider par Alban sur la tablette.
+- **Numéro de build** : après toute modification, avant le commit, `python3 ../jeux-thea/tools/build.py` (jamais de numéro ni de `VERSION` à la main) → FRAMEWORK § 11.
+- **Un `git push` ne met pas en ligne** : voir la commande propre au jeu ci-dessous.
+- Commits en français, messages courts et parlants. Dépôts publics : jamais de secret, jamais `deploy.py` (local, gitignoré).
+<!-- COMMUN:FIN -->

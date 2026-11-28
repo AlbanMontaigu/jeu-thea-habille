@@ -1,0 +1,84 @@
+/* ====== Habille-moi : gestes ======
+   Un geste = une fonction. Mettre (tape ou glisser depuis l'armoire), enlever (tape sur le vêtement porté,
+   sur lui ou dans l'armoire), la porte. Chargé avant game.js : rien ne s'exécute ici au chargement. */
+
+const slotOf = id => armoireEl.querySelector(`.habit[data-id="${id}"]`);
+const wearEls = id => $$(`.wear[data-id="${id}"]`, persoEl); // dessin porté (parfois en 2 morceaux : devant / derrière la tête)
+const isWorn = id => game.worn[CLOTHES[id].zone] === id;
+const persoSvg = () => persoEl.querySelector('svg');
+/* point du personnage (repère du dessin) → écran */
+function zonePoint(zone) {
+  const [x, y] = ZONE_PT[zone];
+  const p = new DOMPoint(x, y).matrixTransform(persoSvg().getScreenCTM());
+  return { x: p.x, y: p.y };
+}
+const slotSize = id => { const s = slotOf(id); return s ? s.getBoundingClientRect().width / VM() * .8 : 14; };
+
+/* toute action de l'enfant : l'aide se rendort */
+function poke() { armHelp(); }
+
+/* tape (ou dépôt) sur un vêtement de l'armoire */
+function toggle(id) {
+  if (game.phase !== 'habille') return false;
+  poke();
+  if (isWorn(id)) takeOff(id); else wear(id);
+}
+
+function wear(id) {
+  const zone = CLOTHES[id].zone, old = game.worn[zone], slot = slotOf(id);
+  if (old) takeOff(old);
+  game.worn[zone] = id;
+  slot.classList.add('sur-lui');
+  sound('pop');
+  fly(art(id), centerOf(slot), zonePoint(zone), { size: slotSize(id), endScale: .7 }).then(() => {
+    if (game.worn[zone] !== id) return; // enlevé pendant le vol
+    const g = wearEls(id); g.forEach(n => { n.style.display = ''; });
+    gsap.fromTo(g, { scale: .8, transformOrigin: '50% 50%' }, { scale: 1, duration: .3, ease: 'back.out(3)' });
+    react(id);
+  });
+}
+
+function takeOff(id) {
+  const zone = CLOTHES[id].zone, slot = slotOf(id);
+  if (game.worn[zone] !== id) return;
+  const from = zonePoint(zone);
+  delete game.worn[zone];
+  wearEls(id).forEach(n => { n.style.display = 'none'; });
+  fly(art(id), from, centerOf(slot), { size: slotSize(id) * .7, endScale: 1.3 }).then(() => {
+    if (!isWorn(id)) { slot.classList.remove('sur-lui'); pop(slot); }
+  });
+  setFace(idleFace());
+}
+
+/* il réagit à ce qu'on lui met : sourire si c'est fait pour ce temps, moue si c'est un contresens */
+function react(id) {
+  const w = WEATHERS[game.weather];
+  const good = w.need.some(g => g.includes(id)) || CLOTHES[id].tags.includes(game.weather);
+  if (w.bad[id]) setFace('moue');
+  else if (good) { setFace('sourire'); later(1.1, () => setFace(idleFace())); }
+  else setFace(idleFace());
+  bump(persoEl);
+}
+
+/* tape sur le personnage : enlève le vêtement touché (la plus petite zone qui contient le doigt) */
+function tapPerso(e) {
+  if (game.phase !== 'habille') return;
+  poke();
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(persoSvg().getScreenCTM().inverse());
+  const area = z => (ZONE_BOX[z][2] - ZONE_BOX[z][0]) * (ZONE_BOX[z][3] - ZONE_BOX[z][1]);
+  const hit = Object.keys(game.worn).filter(z => { const [x1, y1, x2, y2] = ZONE_BOX[z]; return p.x >= x1 - 6 && p.x <= x2 + 6 && p.y >= y1 - 6 && p.y <= y2 + 6; })
+    .sort((a, b) => area(a) - area(b))[0];
+  if (hit) takeOff(game.worn[hit]); else bump(persoEl);
+}
+
+/* la porte : il sort */
+function tapDoor() {
+  if (game.phase !== 'habille') return;
+  goOut();
+}
+
+function bindGestures() {
+  persoEl.addEventListener('click', tapPerso);
+  porteEl.addEventListener('pointerdown', () => { if (game.phase === 'habille') bump(porteEl); });
+  porteEl.addEventListener('click', tapDoor);
+}

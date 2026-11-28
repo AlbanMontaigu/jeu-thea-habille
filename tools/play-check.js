@@ -1,0 +1,124 @@
+// Joue chaque temps à chaque niveau comme un enfant (tapes et glissés à la souris) :
+//  - tenue complète → porte → la scène joyeuse, une étoile, puis le temps suivant ;
+//  - un indispensable manquant (chaque groupe à tour de rôle) → la bonne conséquence drôle, il rentre tout seul,
+//    les bons vêtements restent sur lui, ce qui manquait clignote dans l'armoire, et jamais un élément « faux » ;
+//  - un contresens (WEATHERS.<temps>.bad) → sa conséquence, et le vêtement retourne dans l'armoire ;
+//  - une fois : glisser un vêtement sur lui l'habille, taper le vêtement porté l'enlève.
+// node tools/play-check.js [--only pluie,neige] [--level 1,2] [--size 1280x800]. Dernière ligne : VERDICT: OK|FAIL.
+const path = require('path'), fs = require('fs'), http = require('http');
+let chromium;
+try { ({ chromium } = require('playwright-core')); } catch (e) { console.error('playwright-core manquant'); process.exit(2); }
+const ROOT = path.resolve(__dirname, '..');
+const args = process.argv.slice(2);
+const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const ONLY = (opt('--only') || '').split(',').filter(Boolean);
+const ONLY_LVL = (opt('--level') || '').split(',').filter(Boolean).map(Number);
+const SIZES = (opt('--size') || '1280x800,768x1024').split(',').map(s => s.split('x').map(Number));
+const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium', '/usr/bin/google-chrome'].find(p => fs.existsSync(p));
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' });
+  fs.createReadStream(p).pipe(res);
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+  let bad = 0, played = 0;
+  for (const [w, h] of SIZES) {
+    const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
+    const errs = []; page.on('pageerror', e => errs.push(e.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+    await page.evaluate(() => { gsap.globalTimeline.timeScale(20); try { localStorage.clear(); } catch (e) {} });
+    const fail = msg => { bad++; console.log(`  ✗ ${w}x${h} ${msg}`); };
+    const C = sel => page.evaluate(s => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+    const tapAt = async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); };
+    const tap = async sel => { const c = await C(sel); if (c) await tapAt(c.x, c.y); return !!c; };
+    const settle = () => page.waitForTimeout(120);
+    const S = () => page.evaluate(() => ({ phase: game.phase, scene: game.lastScene, round: game.round, stars: game.stars, worn: Object.values(game.worn),
+      home: persoEl.parentNode === placeEl, aide: $$('.habit.aide').map(n => n.dataset.id),
+      faux: document.querySelectorAll('.faux, .croix, .erreur, .nope').length }));
+    // on attend la fin de la sortie : retour dans la chambre (conséquence) ou nouvelle manche (réussite)
+    const waitBack = round => page.waitForFunction(r => game.phase === 'habille' && (game.round !== r || persoEl.parentNode === placeEl) && document.body.dataset.phase !== 'dehors',
+      round, { timeout: 8000 }).then(() => true).catch(() => false);
+    const start = (wid, lvl, extra = []) => page.evaluate(([wid, lvl, extra]) => {
+      game.level = lvl; game.forced = wid; game.round = 0; startRound();
+      if (extra.length) buildWardrobe([...new Set([...needs().flat().filter(id => CLOTHES[id]), ...extra])]);
+      return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: WEATHERS[wid].miss, win: WEATHERS[wid].win, bad: WEATHERS[wid].bad };
+    }, [wid, lvl, extra]);
+    const dress = async ids => { for (const id of ids) { await tap(`.habit[data-id="${id}"]`); await settle(); } };
+    const goDoor = async () => { const r = (await S()).round; await tap('#porte'); return { ok: await waitBack(r), r }; };
+
+    const ids = await page.evaluate(() => Object.keys(WEATHERS));
+    const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
+    let gestureDone = false;
+    for (const wid of ids) {
+      if (ONLY.length && !ONLY.includes(wid)) continue;
+      for (const lvl of levels) {
+        if (ONLY_LVL.length && !ONLY_LVL.includes(lvl)) continue;
+        const tag = `${wid} niveau ${lvl}`;
+        // 1. tenue complète → réussite
+        let info = await start(wid, lvl);
+        if (info.need.some(g => !g.length)) { fail(`${tag} : un indispensable n'existe pas dans CLOTHES`); continue; }
+        await dress(info.need.map(g => g[0]));
+        const stars0 = (await S()).stars;
+        let r = await goDoor(); let s = await S();
+        played++;
+        if (!r.ok) fail(`${tag} réussite : la sortie ne finit pas (phase ${s.phase})`);
+        else if (s.round === r.r) fail(`${tag} réussite : pas de temps suivant (scène ${s.scene})`);
+        else if (s.stars !== stars0 + 1) fail(`${tag} réussite : étoiles ${stars0} → ${s.stars}`);
+        // 2. chaque indispensable manquant → sa conséquence drôle
+        for (let i = 0; i < info.need.length; i++) {
+          info = await start(wid, lvl);
+          const others = info.need.filter((g, k) => k !== i).map(g => g[0]);
+          await dress(others);
+          r = await goDoor(); s = await S(); played++;
+          const want = info.miss[i];
+          if (!r.ok) fail(`${tag} sans ${info.need[i].join('/')} : la sortie ne finit pas`);
+          else if (s.scene !== want) fail(`${tag} sans ${info.need[i].join('/')} : scène ${s.scene}, attendu ${want}`);
+          else if (s.round !== r.r || !s.home) fail(`${tag} sans ${info.need[i].join('/')} : il n'est pas rentré`);
+          else if (others.some(id => !s.worn.includes(id))) fail(`${tag} sans ${info.need[i].join('/')} : les bons vêtements ne sont plus sur lui`);
+          else if (!info.need[i].some(id => s.aide.includes(id))) fail(`${tag} sans ${info.need[i].join('/')} : ce qui manque ne clignote pas`);
+          if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
+          // on répare et on ressort → réussite
+          await dress([info.need[i][0]]);
+          r = await goDoor(); s = await S(); played++;
+          if (!r.ok || s.round === r.r) fail(`${tag} réparé : pas de réussite (scène ${s.scene})`);
+        }
+        // 3. contresens graves
+        for (const [badId, gag] of Object.entries(info.bad)) {
+          info = await start(wid, lvl, [badId]);
+          await dress([...info.need.map(g => g[0]).filter(id => info.zone[id] !== info.zone[badId]), badId]);
+          r = await goDoor(); s = await S(); played++;
+          if (!r.ok || s.scene !== gag) fail(`${tag} avec ${badId} : scène ${s.scene}, attendu ${gag}`);
+          else if (s.worn.includes(badId)) fail(`${tag} avec ${badId} : il le porte encore après être rentré`);
+          if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
+        }
+        // 4. une fois : glisser pour habiller, taper sur lui pour enlever
+        if (!gestureDone) {
+          gestureDone = true;
+          info = await start(wid, lvl);
+          const id = info.need[0][0];
+          const a = await C(`.habit[data-id="${id}"]`), b = await C('#perso');
+          await page.mouse.move(a.x, a.y); await page.mouse.down();
+          for (let k = 1; k <= 10; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 10, a.y + (b.y - a.y) * k / 10);
+          await page.mouse.up(); await page.waitForTimeout(250);
+          if (!(await S()).worn.includes(id)) fail(`glisser ${id} sur lui ne l'habille pas`);
+          else {
+            const p = await page.evaluate(id => zonePoint(CLOTHES[id].zone), id);
+            await tapAt(p.x, p.y); await page.waitForTimeout(250);
+            if ((await S()).worn.includes(id)) fail(`taper ${id} porté ne l'enlève pas`);
+          }
+        }
+      }
+    }
+    errs.forEach(e => fail('erreur JS : ' + e));
+    await page.close();
+  }
+  await browser.close(); server.close();
+  console.log(`${played} sorties jouées, ${bad} problème(s)`);
+  console.log('VERDICT: ' + (bad ? 'FAIL' : 'OK'));
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); console.log('VERDICT: FAIL'); process.exit(1); });

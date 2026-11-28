@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+<meta name="thea-build" content="20261129-0027-518336">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#cfe8ff">
+  <meta name="apple-mobile-web-app-title" content="Habille-moi">
+  <meta name="format-detection" content="telephone=no">
+  <title>Habille-moi</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Bande du haut : boutons du kit (rangés dedans, rien ne flotte sur le jeu) et étoiles -->
+  <header class="bar">
+    <div class="kit"></div>
+    <div id="etoiles" class="etoiles"></div>
+  </header>
+
+  <!-- La chambre : fenêtre, personnage, porte, armoire (chacun sa case, rien ne se chevauche) -->
+  <main class="room">
+    <div id="fenetre" class="fenetre"><div class="dehors-vue"></div><div class="buee"></div><div class="croisee"></div><div class="reel hidden" aria-hidden="true">🏠</div></div>
+    <div id="perso-place" class="perso-place"><div id="perso" class="perso"></div></div>
+    <div id="porte" class="porte" role="button" aria-label="Sortir"></div>
+    <div id="armoire" class="armoire"></div>
+  </main>
+
+  <!-- Dehors : la scène où le personnage sort -->
+  <section id="dehors" class="dehors hidden"><div class="dehors-vue"></div><div class="dehors-perso"></div></section>
+
+  <div id="fx" aria-hidden="true"></div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/Draggable.min.js"></script>
+  <script src="vendor/MotionPathPlugin.min.js"></script>
+  <script src="vendor/howler.core.min.js"></script>
+  <script src="vendor/confetti.browser.js"></script>
+  <script src="thea-kit.js" data-build-pos="bottom-right"></script>
+  <script src="content.js"></script>
+  <script src="art.js"></script>
+  <script src="gestures.js"></script>
+  <script src="scenes.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
