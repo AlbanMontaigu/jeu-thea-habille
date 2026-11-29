@@ -94,7 +94,7 @@ const PAGE_HELPERS = () => {
     await page.goto(base);
     await page.waitForSelector('.tk-upd', { timeout: 4000 }).catch(() => out.push('  ✗ le 🔄 du kit n\'est pas apparu'));
     await page.evaluate(PAGE_HELPERS);
-    await page.evaluate(() => { gsap.globalTimeline.timeScale(5); game.stars = 27; drawStars(); }); // la bande du haut pleine d'étoiles
+    await page.evaluate(() => { gsap.globalTimeline.timeScale(5); game.stars = 64; drawStars(); }); // pire cas : la bande du haut pleine d'étoiles (12 grosses + 4)
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
     const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
     const check = async tag => {
