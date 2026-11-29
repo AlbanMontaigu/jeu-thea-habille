@@ -10,7 +10,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 - **La fenêtre** montre le temps (pluie, flaques, neige, soleil qui rayonne… ; thermomètre bleu ou rouge, buée quand il fait froid, jamais de chiffres) et la saison par l'arbre (fleurs au printemps, fruits l'été, feuilles rousses l'automne, branches nues l'hiver).
 - **L'armoire** : taper un vêtement, il vole sur le personnage (le glisser marche aussi). Taper un vêtement porté (sur lui ou dans l'armoire) : il retourne dans l'armoire.
 - **La crème solaire** : elle vole jusqu'à sa joue ; on frotte en faisant glisser le tube sur son visage (une tape sur le tube suffit, et au bout de 5 s il étale tout seul).
-- **La porte** : il sort.
+- **La porte** (sur le mur du fond, au ras du plancher) : il sort.
   - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
   - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige, des bulles, mange une glace, fait voler un cerf-volant, glisse sur la glace), confettis, une étoile, puis un autre temps.
 - Aide : au bout de 10 s sans rien faire, l'indispensable qui manque brille ; à 20 s il sautille.
@@ -29,6 +29,8 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 | Froid (automne, hiver, sans neige : sol givré, flaque gelée) : manteau, puis bonnet et moufles ; « grelotte » (aussi en short ou en sandales) ; réussite = glissade sur la flaque gelée | ✅ à valider sur la tablette |
 | Niveau 2 : tenue complète (2 à 4 pièces) + intrus | ✅ |
 | Niveau 3 : 10 vêtements dans l'armoire, temps mélangés (pluie froide : ciré + bonnet + bottes ; soleil d'hiver : lunettes + manteau), chaussettes dans les chaussures fermées (sinon « ça pue »), ordre réaliste (chaussettes avant les chaussures, pull avant le manteau, écharpe par-dessus : sinon le vêtement glisse, « hein ? », et ce qui gêne brille) | ✅ à valider sur la tablette |
+| Pantalons (jean, de pluie, de ski) exigés quand il fait froid (neige, froid, frais, temps mélangés) | ✅ |
+| Vêtements pièges (lunettes de piscine, bonnet de bain, gants de vaisselle, parapluie troué, maillot, chaussons, palmes) : ils ressemblent au bon ; mis à sa place, c'est la conséquence du bon qui manque, et le bon brille. Palmes = il marche en canard et tombe, quel que soit le temps. Proposés exprès dès le niveau 2 | ✅ à valider sur la tablette |
 | Accessoires bonus : 5 étoiles = bottes à pois, 10 = bonnet à gros pompon, 15 = parapluie grenouille (montrés en grand, puis portés) | ✅ à valider sur la tablette |
 | Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
 
