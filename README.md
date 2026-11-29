@@ -14,7 +14,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
   - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
   - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige, des bulles, mange une glace, fait voler un cerf-volant, glisse sur la glace), confettis, une étoile, puis un autre temps.
 - Aide : au bout de 10 s sans rien faire, l'indispensable qui manque brille ; à 20 s il sautille.
-- Raccourcis : `#w=pluie` (premier temps imposé), `#n=2` (niveau).
+- Niveau : 1, 2 ou 3 pastilles dans la bande du haut (gardé sur la tablette). Raccourcis : `#w=pluie` (premier temps imposé), `#n=2` (niveau).
 
 ## Avancement
 
@@ -27,7 +27,9 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 | Chaud (été) : casquette ou chapeau, lunettes, sandales ; « ébloui », « ça brûle » (sautille pieds nus), « en sueur » (manteau, bonnet… : tout rouge, il s'évente) ; réussite = une glace ; crème solaire en plus, frottée sur les joues | ✅ à valider sur la tablette |
 | Frais (printemps, automne, du vent) : pull, puis baskets ; « atchoum » (il éternue) ; réussite = cerf-volant | ✅ à valider sur la tablette |
 | Froid (automne, hiver, sans neige : sol givré, flaque gelée) : manteau, puis bonnet et moufles ; « grelotte » (aussi en short ou en sandales) ; réussite = glissade sur la flaque gelée | ✅ à valider sur la tablette |
-| Niveaux 2 et 3 (intrus, ordre de superposition, temps mélangés), accessoires bonus | à faire |
+| Niveau 2 : tenue complète (2 à 4 pièces) + intrus | ✅ |
+| Niveau 3 : 10 vêtements dans l'armoire, temps mélangés (pluie froide : ciré + bonnet + bottes ; soleil d'hiver : lunettes + manteau), chaussettes dans les chaussures fermées (sinon « ça pue »), ordre réaliste (chaussettes avant les chaussures, pull avant le manteau, écharpe par-dessus : sinon le vêtement glisse, « hein ? », et ce qui gêne brille) | ✅ à valider sur la tablette |
+| Accessoires bonus : 5 étoiles = bottes à pois, 10 = bonnet à gros pompon, 15 = parapluie grenouille (montrés en grand, puis portés) | ✅ à valider sur la tablette |
 | Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
 
 ## Avatar

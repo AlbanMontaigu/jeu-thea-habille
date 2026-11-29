@@ -120,15 +120,26 @@ const game = {
   round: 0,
   stars: 0,
   lastScene: null,   // dernière scène jouée (lue par les tests)
+  lastSlip: null,    // dernier vêtement qui a glissé (ordre réaliste, lu par les tests)
 };
 
-/* indispensables de la manche : au niveau 1, seulement le premier groupe */
-const needs = () => { const w = WEATHERS[game.weather]; return game.level === 1 ? w.need.slice(0, 1) : w.need; };
+const W = () => WEATHERS[game.weather];
+const look = () => W().look || game.weather;   // décor dehors
+const temp = () => W().temp || null;           // 'froid' | 'chaud' | null
+/* indispensables de la manche : au niveau 1, seulement le premier groupe ; au niveau 3, des chaussettes
+   avec des chaussures fermées */
+const needs = () => {
+  const w = W(), base = game.level === 1 ? w.need.slice(0, 1) : w.need;
+  const socks = LEVELS[game.level].socks && CLOTHES.chaussettes && base.some(g => g.every(id => CLOTHES[id] && CLOTHES[id].socks));
+  return socks ? [...base, ['chaussettes']] : base;
+};
+/* conséquence drôle quand le groupe i manque */
+const missGag = i => (needs()[i].includes('chaussettes') ? SOCKS_GAG : W().miss[i]);
 const wornIds = () => Object.values(game.worn);
 
 function pickWeather() {
   if (game.forced && WEATHERS[game.forced] && game.round === 0) return game.forced;
-  const ids = Object.keys(WEATHERS);
+  const ids = Object.keys(WEATHERS).filter(w => !WEATHERS[w].levels || WEATHERS[w].levels.includes(game.level));
   const choices = ids.filter(w => w !== game.last);
   return pick(choices.length ? choices : ids);
 }
@@ -142,6 +153,8 @@ function wardrobeFor() {
 
 function startRound() {
   Scope.reset(); clearHelp(); backInside();
+  if (applySkins()) loadStars(); applySkins();
+persoEl.innerHTML = characterSVG(); // un accessoire bonus vient d'être gagné
   // remise à zéro explicite : défaire la portée ne suffit pas quand une animation en a écrasé une autre
   // (overwrite:'auto'), le personnage pouvait rester invisible après une sortie réussie
   gsap.set([persoEl, $('.battant', porteEl), ...$$('.couette, .nose-drop, .icicle, .sweat, .arm-d, .hand-d, .boule', persoEl)], { clearProps: 'transform,opacity,visibility' });
@@ -149,7 +162,7 @@ function startRound() {
   $$('.tube').forEach(n => n.remove());
   game.weather = pickWeather(); game.last = game.weather; game.round++;
   game.season = pick(WEATHERS[game.weather].seasons);
-  game.worn = {}; game.phase = 'habille'; game.lastScene = null;
+  game.worn = {}; game.phase = 'habille'; game.lastScene = null; game.lastSlip = null;
   $$('.wear', persoEl).forEach(g => { g.style.display = 'none'; });
   drawWindow();
   buildWardrobe();
@@ -159,8 +172,8 @@ function startRound() {
 }
 
 function drawWindow() {
-  $('.dehors-vue', fenetreEl).innerHTML = outsideSVG(game.weather, game.season);
-  const cold = ['neige', 'froid'].includes(game.weather), hot = game.weather === 'chaud';
+  $('.dehors-vue', fenetreEl).innerHTML = outsideSVG(look(), game.season);
+  const cold = temp() === 'froid', hot = temp() === 'chaud';
   fenetreEl.classList.toggle('froid', cold);
   const th = $('.thermo', fenetreEl);
   th.classList.toggle('hidden', !cold && !hot);
@@ -192,7 +205,7 @@ function setFace(name, instant = false) {
 }
 /* visage « en attendant » : petite moue s'il fait froid et qu'il n'est pas encore couvert */
 function idleFace() {
-  const cold = ['neige', 'froid'].includes(game.weather);
+  const cold = temp() === 'froid';
   return cold && needs().some(g => !g.some(id => wornIds().includes(id))) ? 'moue' : 'neutre';
 }
 /* il regarde la fenêtre (toujours à sa gauche) */
@@ -235,14 +248,51 @@ function drawStars() {
 function addStar(from) {
   game.stars++; saveStars();
   const to = centerOf(etoilesEl);
-  fly(STAR('#ffd23f'), from, { x: to.x + vm(4), y: to.y }, { size: 9, dur: .8, endScale: .6 }).then(() => { drawStars(); pop(etoilesEl.lastChild); });
+  const gift = BONUS.find(b => b.stars === game.stars && ICON[`${b.id}@${b.skin}`]);
+  fly(STAR('#ffd23f'), from, { x: to.x + vm(4), y: to.y }, { size: 9, dur: .8, endScale: .6 }).then(() => {
+    drawStars(); pop(etoilesEl.lastChild);
+    if (gift) showGift(gift);
+  });
+}
+/* accessoires bonus gagnés : SKINS[id] = 'id@skin' (lu par art.js). Renvoie vrai si ça a changé. */
+function applySkins() {
+  const before = JSON.stringify(SKINS);
+  Object.keys(SKINS).forEach(k => delete SKINS[k]);
+  BONUS.forEach(b => { if (game.stars >= b.stars && ICON[`${b.id}@${b.skin}`]) SKINS[b.id] = `${b.id}@${b.skin}`; });
+  return JSON.stringify(SKINS) !== before;
+}
+/* un nouvel accessoire : il apparaît en grand au milieu, tourne, scintille */
+function showGift(b) {
+  game.lastGift = b.id;
+  const g = el('div', 'flyer cadeau', `<svg viewBox="0 0 100 100">${ICON[`${b.id}@${b.skin}`]}</svg>`); fx.appendChild(g);
+  g.style.width = g.style.height = '34vmin';
+  sound('ding');
+  Scope.run(() => gsap.timeline({ onComplete: () => g.remove() })
+    .fromTo(g, { x: innerWidth / 2, y: innerHeight / 2, xPercent: -50, yPercent: -50, scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2)' })
+    .add(() => sparkle(innerWidth / 2, innerHeight / 2, 14))
+    .to(g, { rotation: 8, duration: .3, yoyo: true, repeat: 3 })
+    .to(g, { scale: 0, opacity: 0, duration: .4 }, '+=.3'));
+}
+
+/* ====== Niveau (1, 2, 3 pastilles dans la bande du haut ; gardé sur la tablette) ====== */
+const niveauxEl = $('.niveaux');
+function drawLevels() {
+  niveauxEl.replaceChildren(...Object.keys(LEVELS).map(Number).map(n => {
+    const b = el('button', 'niveau' + (n === game.level ? ' on' : ''), '<span></span>'.repeat(n));
+    b.setAttribute('aria-label', 'Niveau ' + n);
+    b.onclick = () => { if (n === game.level || game.phase !== 'habille') return bump(b);
+      game.level = n; try { localStorage.setItem('habille.niveau', n); } catch (e) { /* pas grave */ }
+      drawLevels(); game.last = null; startRound(); };
+    return b;
+  }));
 }
 
 /* ====== Démarrage ====== */
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   game.forced = h.get('w');
-  const n = +h.get('n'); if (LEVELS[n]) game.level = n;
+  let saved = 0; try { saved = +localStorage.getItem('habille.niveau'); } catch (e) { /* pas grave */ }
+  const n = +h.get('n'); game.level = LEVELS[n] ? n : LEVELS[saved] ? saved : 1;
 }
 ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart', 'dragstart'].forEach(t =>
   document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -261,5 +311,5 @@ persoEl.innerHTML = characterSVG();
 porteEl.innerHTML = doorSVG();
 bindGestures();
 window.addEventListener('hashchange', () => { readHash(); game.round = 0; game.last = null; startRound(); });
-readHash(); loadStars(); drawStars();
+readHash(); drawStars(); drawLevels();
 startRound();

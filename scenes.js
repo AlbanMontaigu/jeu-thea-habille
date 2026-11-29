@@ -9,7 +9,7 @@ function verdict() {
   const w = WEATHERS[game.weather], worn = wornIds(), ng = needs();
   const bad = worn.filter(id => w.bad[id]); // les contresens retournent dans l'armoire au retour, dans tous les cas
   for (let i = 0; i < ng.length; i++)
-    if (!ng[i].some(id => worn.includes(id))) return { gag: w.miss[i], fix: ng[i].filter(id => CLOTHES[id]), remove: bad };
+    if (!ng[i].some(id => worn.includes(id))) return { gag: missGag(i), fix: ng[i].filter(id => CLOTHES[id]), remove: bad };
   if (bad.length) return { gag: w.bad[bad[0]], fix: [], remove: bad };
   return { win: w.win };
 }
@@ -29,7 +29,7 @@ function goOut() {
 
 /* la scène dehors : il arrive de la gauche, puis la scène drôle ou joyeuse */
 function outside(v) {
-  $('.dehors-vue', dehorsEl).innerHTML = outsideSVG(game.weather, game.season, true);
+  $('.dehors-vue', dehorsEl).innerHTML = outsideSVG(look(), game.season, true);
   $('.dehors-deco', dehorsEl).replaceChildren();
   $('.dehors-perso', dehorsEl).appendChild(persoEl);
   dehorsEl.classList.remove('hidden'); document.body.dataset.phase = 'dehors';
@@ -107,10 +107,10 @@ function puffs(n = 3, to = null) {
 const shiver = (tl, d = 1, pos) => tl.to(persoEl, { keyframes: { x: [0, -4, 4, -4, 4, -3, 3, 0] }, duration: .35, repeat: Math.round(d / .35) - 1, ease: 'none' }, pos);
 
 /* petites vagues de chaleur qui montent (de la tête, ou des pieds sur le sol brûlant) */
-function heatWaves(from = zonePoint('tete'), n = 3) {
+function heatWaves(from = zonePoint('tete'), n = 3, color = '#ff8c1a') {
   Scope.run(() => {
     for (let i = 0; i < n; i++) {
-      const v = el('div', 'vague', '<svg viewBox="0 0 20 40"><path d="M10 38 Q2 30 10 22 Q18 14 10 6" stroke="#ff8c1a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>');
+      const v = el('div', 'vague', `<svg viewBox="0 0 20 40"><path d="M10 38 Q2 30 10 22 Q18 14 10 6" stroke="${color}" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`);
       fx.appendChild(v);
       gsap.fromTo(v, { x: from.x + (i - (n - 1) / 2) * vm(5), y: from.y - vm(4), xPercent: -50, yPercent: -50, opacity: 1 },
         { y: from.y - vm(16), opacity: 0, duration: .9, delay: i * .12, ease: 'power1.out', onComplete: () => v.remove() });
@@ -136,6 +136,14 @@ const GAGS = {
       .add(() => { const f = zonePoint('pieds'); splash(f.x, f.y, 16); sound('splash'); setFace('trempe'); })
       .to($$('.wet-feet', persoEl), { autoAlpha: 1, duration: .2 }, '<')
       .to(persoEl, { keyframes: { scaleY: [1, .92, 1.04, 1] }, duration: .4, transformOrigin: '50% 100%' })
+      .to({}, { duration: .5 });
+  },
+  /* chaussures fermées sans chaussettes : ça sent mauvais ! petites vagues vertes, il se bouche le nez */
+  pue(tl) {
+    tl.add(() => setFace('perplexe'), '+=.4');
+    for (let i = 0; i < 3; i++) tl.add(() => heatWaves(zonePoint('pieds'), 3, '#7bc043'), `+=${i ? .45 : 0}`);
+    tl.to(persoEl, { keyframes: { rotation: [0, -5, 5, 0] }, duration: .6, transformOrigin: '50% 100%' })
+      .add(() => setFace('moue'))
       .to({}, { duration: .5 });
   },
   /* pas de lunettes ni de casquette au soleil : il plisse les yeux, main en visière, il cherche à voir */

@@ -4,10 +4,10 @@ https://habille.montaigu.org — le personnage (Théa en avatar dessiné) attend
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — état (`game`), manches (`startRound`, `pickWeather`, `wardrobeFor`), fenêtre, armoire, expressions (`setFace`, `idleFace`), aide (`armHelp`), étoiles, démarrage. Briques GSAP reprises de la cuisine : `Scope`, `later`, `fly`, `drag`, `pop` / `popIn` / `bump`, `sparkle`, `splash`, `party`.
-- `gestures.js` : mettre (`wear`), crème solaire (`rubCream` : tube draggable sur la joue, frotter = distance glissée, tape = étale tout seul), enlever (`takeOff`, `tapPerso` = la plus petite zone touchée), réagir (`react`), la porte.
+- `game.js` : **moteur** — état (`game`), manches (`startRound`, `pickWeather` filtré par niveau, `needs` + chaussettes au niveau 3, `missGag`, `look` / `temp`, `wardrobeFor`), niveaux (`drawLevels`), accessoires bonus (`applySkins` → `SKINS` lu par art.js, `showGift`), fenêtre, armoire, expressions (`setFace`, `idleFace`), aide (`armHelp`), étoiles, démarrage. Briques GSAP reprises de la cuisine : `Scope`, `later`, `fly`, `drag`, `pop` / `popIn` / `bump`, `sparkle`, `splash`, `party`.
+- `gestures.js` : mettre (`wear` ; au niveau 3, `slip` = « hein ? » si un vêtement `under` est déjà mis), crème solaire (`rubCream` : tube draggable sur la joue, frotter = distance glissée, tape = étale tout seul), enlever (`takeOff`, `tapPerso` = la plus petite zone touchée), réagir (`react`), la porte.
 - `scenes.js` : `verdict()` (indispensable manquant d'abord, puis contresens), sortie (`goOut` → `outside` → `comeBack` / `win`), et les scènes : `GAGS` (dehors), `AFTER` (de retour dans la chambre), `WINS`.
-- `content.js` : **contenu** — `AVATAR` (cheveux, peau, yeux), `ZONES`, `CLOTHES`, `WEATHERS` (`need`, `miss`, `bad`, `win`, `seasons`), `LEVELS`, `SETTINGS`.
+- `content.js` : **contenu** — `AVATAR` (cheveux, peau, yeux), `ZONES`, `CLOTHES` (`under` = ordre réaliste, `socks` = chaussure fermée, `gesture`), `WEATHERS` (`need`, `miss`, `bad`, `win`, `seasons`, `look` = décor, `temp` = froid/chaud, `levels`), `SOCKS_GAG`, `BONUS` (accessoires par paliers d'étoiles), `LEVELS` (`order`, `socks` au niveau 3), `SETTINGS`.
 - `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier. `WEAR.<id>` (porté, repère 0 0 260 360), `WEAR_BACK` (morceau derrière la tête), `ICON.<id>` (armoire), `FACES`, `ZONE_PT` / `ZONE_BOX`, `characterSVG`, `outsideSVG(temps, saison, large)`, `doorSVG`.
 - `style.css` : grille de la chambre (paysage : fenêtre | personnage | porte | armoire ; portrait : fenêtre + personnage en haut, armoire + porte en bas). Les boutons du kit sont rangés dans la bande du haut (`TheaKit.dock`).
 - `sounds/` : bruitages fabriqués par `tools/make-sounds.py` (synthèse, aucune voix).
@@ -21,11 +21,13 @@ https://habille.montaigu.org — le personnage (Théa en avatar dessiné) attend
 - `startRound` remet à zéro **explicitement** le personnage et la porte (`clearProps`) : défaire la portée ne suffit pas quand une animation en a écrasé une autre.
 - Ajouter un temps ou un vêtement = `content.js` + `art.js` (+ une scène dans `scenes.js` si nouvelle conséquence). Le moteur ne bouge pas.
 - Une zone = une seule pièce ; en mettre une autre renvoie la première dans l'armoire.
+- Accessoire bonus = dessin `WEAR['id@skin']` + `ICON['id@skin']` dans art.js, et une ligne `BONUS` : rien d'autre à toucher.
 
 ## Tester (obligatoire avant mise en ligne)
 
 - `node tools/play-check.js --only pluie --level 1 2>&1 | tail -20` : joue réussite, crème solaire (à vitesse réelle, sinon le repli à 5 s masque un frottement cassé), chaque indispensable manquant (bonne conséquence, il rentre, ce qui manque clignote, jamais de « faux »), contresens, glisser et taper pour enlever.
 - `node tools/overlap-check.js --only pluie --level 1 --size 1280x800,768x1024 2>&1 | tail -20` pendant le dev (sans filtre = suite complète, gros changement seulement) : chevauchements et cibles ≥ 12 vmin sur 6 tailles, chambre / habillé / dehors / retour, avec le vrai 🔄 du kit.
+- Test de mutation : committer d'abord, casser par `sed`, restaurer par le `sed` inverse — jamais `git checkout <fichier>` (il efface aussi le travail non commité).
 - Dans un test Playwright, `page.evaluate(() => { gsap.globalTimeline.timeScale(20); })` **avec accolades** : renvoyer la timeline fait boucler la sérialisation.
 
 ## Mise en ligne

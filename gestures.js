@@ -26,6 +26,8 @@ function toggle(id) {
 
 function wear(id) {
   const zone = CLOTHES[id].zone, old = game.worn[zone], slot = slotOf(id);
+  const blocker = LEVELS[game.level].order && (CLOTHES[id].under || []).map(z => game.worn[z]).find(Boolean);
+  if (blocker) return slip(id, blocker); // niveau 3 : ça se met avant (chaussettes avant les bottes…)
   if (old) takeOff(old);
   if (CLOTHES[id].gesture === 'frotter') return rubCream(id);
   game.worn[zone] = id;
@@ -50,6 +52,24 @@ function takeOff(id) {
     if (!isWorn(id)) { slot.classList.remove('sur-lui'); pop(slot); }
   });
   setFace(idleFace());
+}
+
+/* ordre réaliste (niveau 3) : le vêtement arrive, glisse et tombe, il fait « hein ? » en haussant les épaules,
+   et ce qui gêne brille dans l'armoire (l'enlever d'abord). Jamais d'échec. */
+function slip(id, blocker) {
+  const zone = CLOTHES[id].zone, slot = slotOf(id), p = zonePoint(zone), feet = zonePoint('pieds');
+  game.lastSlip = id;
+  sound('pop');
+  fly(art(id), centerOf(slot), p, { size: slotSize(id), endScale: .7 }).then(() => {
+    setFace('perplexe');
+    Scope.run(() => gsap.to(persoEl, { keyframes: { y: [0, -vm(2.5), 0, -vm(2.5), 0] }, duration: .7, ease: 'power1.inOut' })); // haussement d'épaules
+    fly(art(id), p, { x: p.x + vm(4), y: feet.y }, { size: slotSize(id) * .7, dur: .45 }).then(() =>
+      fly(art(id), { x: p.x + vm(4), y: feet.y }, centerOf(slot), { size: slotSize(id) * .7, endScale: 1.3 }).then(() => {
+        pop(slot);
+        const b = slotOf(blocker); if (b) b.classList.add('aide');
+        later(.8, () => setFace(idleFace()));
+      }));
+  });
 }
 
 /* crème solaire : le tube vole jusqu'à sa joue, puis on frotte (glisser le tube sur le visage).
@@ -93,7 +113,7 @@ function rubCream(id) {
 /* il réagit à ce qu'on lui met : sourire si c'est fait pour ce temps, moue si c'est un contresens */
 function react(id) {
   const w = WEATHERS[game.weather];
-  const good = w.need.some(g => g.includes(id)) || CLOTHES[id].tags.includes(game.weather);
+  const good = needs().some(g => g.includes(id)) || CLOTHES[id].tags.includes(game.weather) || CLOTHES[id].tags.includes(look()) || CLOTHES[id].tags.includes(temp());
   if (w.bad[id]) setFace('moue');
   else if (good) { setFace('sourire'); later(1.1, () => setFace(idleFace())); }
   else setFace(idleFace());

@@ -97,6 +97,20 @@ const WEAR = {
     <path d="M85 214 L94 216 M175 214 L166 216" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`,
   pantalon: `<path d="M104 224 L156 224 L154 320 L133 320 L130 252 L127 320 L106 320 Z" fill="#4a6fd1" stroke="#2f4f9e" stroke-width="3" stroke-linejoin="round"/>
     <path d="M104 232 L156 232 M118 240 L118 314 M142 240 L142 314" stroke="#2f4f9e" stroke-width="2"/>`,
+  chaussettes: mirror(`<path d="M109 294 L129 294 L129 322 Q129 334 117 334 L101 334 Q94 334 96 326 Q99 318 109 318 Z" fill="#fff" stroke="#d6dde6" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M109 300 L129 300 M109 307 L129 307" stroke="#ff5c93" stroke-width="3.5"/>`),
+  /* --- accessoires bonus (BONUS dans content.js) --- */
+  'bottes-pluie@pois': mirror(boot(119, false, '#ff5c5c', '#c43c3c') + `<g fill="#fff"><circle cx="115" cy="294" r="3"/><circle cx="124" cy="304" r="3"/><circle cx="113" cy="312" r="3"/><circle cx="104" cy="327" r="3"/><circle cx="124" cy="322" r="2.6"/></g>`),
+  'bonnet@pompon': `<path d="M83 94 Q82 38 130 38 Q178 38 177 94 Z" fill="#ff8fb1" stroke="#e0607f" stroke-width="3"/>
+    <path d="M86 70 Q130 60 174 70 M84 54 Q130 44 176 54" stroke="#fff" stroke-width="7" fill="none"/>
+    <rect x="78" y="82" width="104" height="18" rx="9" fill="#e0607f"/>
+    <circle cx="130" cy="26" r="20" fill="#fff" stroke="#f3c6d3" stroke-width="2.5"/><circle cx="124" cy="20" r="5" fill="#f9e3ea"/>`,
+  'parapluie@grenouille': `<g transform="rotate(-6 173 228)">
+    <path d="M93 52 Q173 -14 253 52 Q233 42 213 52 Q193 42 173 52 Q153 42 133 52 Q113 42 93 52 Z" fill="#6ad35a" stroke="#3f9a33" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="150" cy="16" r="11" fill="#6ad35a" stroke="#3f9a33" stroke-width="2.5"/><circle cx="196" cy="16" r="11" fill="#6ad35a" stroke="#3f9a33" stroke-width="2.5"/>
+    <circle cx="150" cy="15" r="6" fill="#fff"/><circle cx="196" cy="15" r="6" fill="#fff"/><circle cx="151" cy="16" r="3" fill="#222"/><circle cx="197" cy="16" r="3" fill="#222"/>
+    <path d="M150 36 Q173 50 196 36" stroke="#3f9a33" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="140" cy="38" rx="5" ry="3" fill="#ff8fb1" opacity=".8"/><ellipse cx="206" cy="38" rx="5" ry="3" fill="#ff8fb1" opacity=".8"/></g>`,
   bonnet: `<path d="M83 94 Q82 38 130 38 Q178 38 177 94 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M104 50 Q100 70 102 90 M130 40 L130 90 M156 50 Q160 70 158 90" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="78" y="82" width="104" height="18" rx="9" fill="#2a6db4"/>
@@ -150,6 +164,20 @@ const ICON = {
     <path d="M36 50 L43 57 L50 50 L57 57 L64 50 M36 64 L43 71 L50 64 L57 71 L64 64" stroke="#fff3d6" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
   pantalon: `<path d="M22 8 L78 8 L84 94 L58 94 L50 34 L42 94 L16 94 Z" fill="#4a6fd1" stroke="#2f4f9e" stroke-width="3" stroke-linejoin="round"/>
     <path d="M22 18 L78 18 M32 26 L28 88 M68 26 L72 88" stroke="#2f4f9e" stroke-width="2.5"/>`,
+  chaussettes: `<g fill="#fff" stroke="#d6dde6" stroke-width="3" stroke-linejoin="round"><path d="M14 10 L38 10 L38 66 Q38 86 22 86 L8 86 Q0 86 2 76 Q4 66 14 64 Z"/><path d="M62 10 L86 10 L86 64 Q96 66 98 76 Q100 86 92 86 L78 86 Q62 86 62 66 Z"/></g>
+    <path d="M14 20 L38 20 M14 30 L38 30 M62 20 L86 20 M62 30 L86 30" stroke="#ff5c93" stroke-width="5"/>`,
+  'bottes-pluie@pois': `<g fill="#ff5c5c" stroke="#c43c3c" stroke-width="3" stroke-linejoin="round">
+    <path d="M18 18 L40 18 L40 78 Q41 90 30 90 L8 90 Q2 90 4 82 Q8 76 18 76 Z"/><path d="M60 18 L82 18 L82 76 Q92 76 96 82 Q98 90 92 90 L70 90 Q59 90 60 78 Z"/></g>
+    <rect x="15" y="13" width="28" height="9" rx="4.5" fill="#c43c3c"/><rect x="57" y="13" width="28" height="9" rx="4.5" fill="#c43c3c"/>
+    <g fill="#fff"><circle cx="26" cy="34" r="4"/><circle cx="33" cy="52" r="4"/><circle cx="24" cy="68" r="4"/><circle cx="12" cy="84" r="3.5"/><circle cx="74" cy="34" r="4"/><circle cx="67" cy="52" r="4"/><circle cx="76" cy="68" r="4"/><circle cx="88" cy="84" r="3.5"/></g>`,
+  'bonnet@pompon': `<path d="M16 76 Q14 26 50 26 Q86 26 84 76 Z" fill="#ff8fb1" stroke="#e0607f" stroke-width="3"/>
+    <path d="M18 58 Q50 50 82 58 M20 44 Q50 36 80 44" stroke="#fff" stroke-width="6" fill="none"/>
+    <rect x="10" y="66" width="80" height="18" rx="9" fill="#e0607f"/><circle cx="50" cy="18" r="16" fill="#fff" stroke="#f3c6d3" stroke-width="2.5"/>`,
+  'parapluie@grenouille': `<path d="M50 30 L50 80 Q50 92 40 92 Q32 92 32 84" stroke="#555" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M6 52 Q50 4 94 52 Q83 45 72 52 Q61 45 50 52 Q39 45 28 52 Q17 45 6 52 Z" fill="#6ad35a" stroke="#3f9a33" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="34" cy="20" r="10" fill="#6ad35a" stroke="#3f9a33" stroke-width="2.5"/><circle cx="66" cy="20" r="10" fill="#6ad35a" stroke="#3f9a33" stroke-width="2.5"/>
+    <circle cx="34" cy="19" r="5.5" fill="#fff"/><circle cx="66" cy="19" r="5.5" fill="#fff"/><circle cx="35" cy="20" r="2.8" fill="#222"/><circle cx="67" cy="20" r="2.8" fill="#222"/>
+    <path d="M36 36 Q50 46 64 36" stroke="#3f9a33" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   bonnet: `<path d="M16 72 Q14 18 50 18 Q86 18 84 72 Z" fill="#3a8dde" stroke="#2a6db4" stroke-width="3"/>
     <path d="M34 26 Q30 46 32 66 M50 20 L50 66 M66 26 Q70 46 68 66" stroke="#2a6db4" stroke-width="2.5" fill="none"/>
     <rect x="10" y="62" width="80" height="18" rx="9" fill="#2a6db4"/><circle cx="50" cy="16" r="10" fill="#fff" stroke="#d6dde6" stroke-width="2"/>`,
@@ -189,7 +217,7 @@ function characterSVG() {
   const couette = `<g class="couette"><path d="M84 92 Q50 82 46 112 Q44 142 62 156 Q58 130 70 120 Q84 108 86 98 Z" fill="${A.hair}" stroke="${A.hairShade}" stroke-width="2"/>
     <path d="M70 100 Q56 112 58 138" stroke="${A.hairShade}" stroke-width="2" fill="none"/><circle cx="84" cy="94" r="6" fill="${A.hairTie}"/></g>`;
   const layer = z => `<g class="zone" data-zone="${z}">${Object.keys(CLOTHES).filter(id => CLOTHES[id].zone === z && WEAR[id])
-    .map(id => `<g class="wear" data-id="${id}" style="display:none">${WEAR[id]}</g>`).join('')}</g>`;
+    .map(id => `<g class="wear" data-id="${id}" style="display:none">${WEAR[SKINS[id]] || WEAR[id]}</g>`).join('')}</g>`;
   const byLayer = Object.keys(ZONES).sort((a, b) => ZONES[a].layer - ZONES[b].layer);
   const L = (...zs) => zs.filter(z => byLayer.includes(z)).map(layer).join('');
   return `<svg viewBox="0 -12 260 372" preserveAspectRatio="xMidYMax meet">
@@ -343,4 +371,6 @@ function thermoSVG(hot) {
 }
 
 const STAR = c => `<svg viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38Z" fill="${c}" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`;
-const art = id => `<svg viewBox="0 0 100 100">${ICON[id] || ''}</svg>`;
+/* accessoires bonus gagnés : SKINS[id] = 'id@skin' (rempli par game.js) */
+const SKINS = {};
+const art = id => `<svg viewBox="0 0 100 100">${ICON[SKINS[id]] || ICON[id] || ''}</svg>`;

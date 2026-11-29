@@ -46,7 +46,7 @@ const PAGE_HELPERS = () => {
     const vmin = Math.min(innerWidth, innerHeight) / 100;
     const box = (n, name, grow = 0) => { const b = n.getBoundingClientRect(); return { name, el: n, left: b.left - grow, top: b.top - grow, right: b.right + grow, bottom: b.bottom + grow }; };
     const label = n => n.id ? '#' + n.id : '.' + [...n.classList].join('.') + (n.dataset.id ? `[${n.dataset.id}]` : '');
-    const FIXED = ['.tk-home', '.tk-fs', '.tk-upd', '.tk-build', '#etoiles'];
+    const FIXED = ['.tk-home', '.tk-fs', '.tk-upd', '.tk-build', '#etoiles', '.niveau'];
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) fixed.push(box(n, s, s === '.tk-build' || s === '#etoiles' ? 0 : .8 * vmin)); }));
     // éléments de jeu : dans la chambre, ou dehors pendant une sortie

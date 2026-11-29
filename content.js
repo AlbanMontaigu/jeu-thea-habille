@@ -32,24 +32,27 @@ const ZONES = {
   tenue:       { layer: 10 }, // tenu à la main (parapluie)
 };
 
-/* --- Vêtements. tags = temps pour lesquels il est fait (sert aux intrus et à l'aide). --- */
+/* --- Vêtements. tags = temps pour lesquels il est fait (sert aux intrus et à l'aide).
+   under : au niveau 3 (ordre réaliste), se met AVANT ce qu'il y a dans ces zones (sinon il glisse : « hein ? »).
+   socks : chaussure fermée, au niveau 3 elle demande des chaussettes. --- */
 const CLOTHES = {
   parapluie:      { zone: 'tenue',   tags: ['pluie'] },
-  cire:           { zone: 'manteau', tags: ['pluie'] },
-  'bottes-pluie': { zone: 'pieds',   tags: ['pluie'] },
+  cire:           { zone: 'manteau', tags: ['pluie'], under: ['cou'] },
+  'bottes-pluie': { zone: 'pieds',   tags: ['pluie'], socks: true },
   sandales:       { zone: 'pieds',   tags: ['chaud'] },
-  baskets:        { zone: 'pieds',   tags: ['frais', 'soleil'] },
+  baskets:        { zone: 'pieds',   tags: ['frais', 'soleil'], socks: true },
   bonnet:         { zone: 'tete',    tags: ['neige', 'froid'] },
-  manteau:        { zone: 'manteau', tags: ['neige', 'froid'] },
+  manteau:        { zone: 'manteau', tags: ['neige', 'froid'], under: ['cou'] },
   moufles:        { zone: 'mains',   tags: ['neige', 'froid'] },
-  'apres-ski':    { zone: 'pieds',   tags: ['neige'] },
+  'apres-ski':    { zone: 'pieds',   tags: ['neige'], socks: true },
   echarpe:        { zone: 'cou',     tags: ['neige', 'froid'] }, // un plus dans la neige, jamais exigé
   casquette:      { zone: 'tete',    tags: ['soleil', 'chaud'] },
   chapeau:        { zone: 'tete',    tags: ['soleil', 'chaud'] },
   lunettes:       { zone: 'yeux',    tags: ['soleil', 'chaud'] },
-  teeshirt:       { zone: 'haut',    tags: ['chaud', 'soleil'] },
+  teeshirt:       { zone: 'haut',    tags: ['chaud', 'soleil'], under: ['manteau'] },
   short:          { zone: 'bas',     tags: ['chaud'] },
-  pull:           { zone: 'haut',    tags: ['froid', 'frais', 'neige'] },
+  pull:           { zone: 'haut',    tags: ['froid', 'frais', 'neige'], under: ['manteau'] },
+  chaussettes:    { zone: 'chaussettes', tags: ['froid', 'frais', 'neige', 'pluie'], under: ['pieds'] },
   pantalon:       { zone: 'bas',     tags: ['froid', 'frais', 'neige', 'pluie'] },
   creme:          { zone: 'joues',   tags: ['soleil', 'chaud'], gesture: 'frotter' }, // un plus, jamais exigé : on la frotte sur les joues
 };
@@ -59,7 +62,9 @@ const CLOTHES = {
    miss  : conséquence drôle quand le groupe de même rang manque.
    bad   : contresens grave (vêtement porté → conséquence).
    win   : la petite scène joyeuse dehors.
-   seasons : saisons possibles (l'arbre dehors). --- */
+   seasons : saisons possibles (l'arbre dehors).
+   look  : décor dehors (par défaut l'id du temps) ; temp : 'froid' (buée, thermomètre bleu) ou 'chaud' (thermomètre rouge).
+   levels : niveaux où ce temps peut tomber (par défaut tous). --- */
 const WEATHERS = {
   pluie: {
     seasons: ['printemps', 'automne'],
@@ -69,7 +74,7 @@ const WEATHERS = {
     win: 'flaques',
   },
   neige: {
-    seasons: ['hiver'],
+    seasons: ['hiver'], temp: 'froid',
     need: [['bonnet'], ['manteau'], ['moufles'], ['apres-ski']],
     miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte'],
     bad: { sandales: 'grelotte' },
@@ -83,7 +88,7 @@ const WEATHERS = {
     win: 'bulles',
   },
   chaud: { // grand soleil d'été
-    seasons: ['ete'],
+    seasons: ['ete'], temp: 'chaud',
     need: [['casquette', 'chapeau'], ['lunettes'], ['sandales']],
     miss: ['ebloui', 'ebloui', 'brule'],
     bad: { manteau: 'sueur', cire: 'sueur', bonnet: 'sueur', moufles: 'sueur', echarpe: 'sueur', 'apres-ski': 'sueur', pull: 'sueur' },
@@ -97,19 +102,46 @@ const WEATHERS = {
     win: 'cerf-volant',
   },
   froid: { // grand froid sans neige : sol givré, flaque gelée
-    seasons: ['automne', 'hiver'],
+    seasons: ['automne', 'hiver'], temp: 'froid',
     need: [['manteau'], ['bonnet'], ['moufles']],
     miss: ['grelotte', 'grelotte', 'grelotte'],
     bad: { sandales: 'grelotte', short: 'grelotte' },
     win: 'glissade',
   },
+  /* temps mélangés : niveau 3 seulement */
+  'pluie-froide': {
+    look: 'pluie', temp: 'froid', levels: [3],
+    seasons: ['automne', 'hiver'],
+    need: [['cire'], ['bonnet'], ['bottes-pluie']],
+    miss: ['trempe', 'grelotte', 'splotch'],
+    bad: { sandales: 'splotch', baskets: 'splotch' },
+    win: 'flaques',
+  },
+  'soleil-hiver': {
+    look: 'soleil', temp: 'froid', levels: [3],
+    seasons: ['hiver'],
+    need: [['lunettes'], ['manteau']],
+    miss: ['ebloui', 'grelotte'],
+    bad: { sandales: 'grelotte', short: 'grelotte' },
+    win: 'bonhomme',
+  },
 };
+
+/* sans chaussettes dans des chaussures fermées (niveau 3) */
+const SOCKS_GAG = 'pue';
+
+/* --- Accessoires bonus : débloqués par les étoiles, ils remplacent le dessin du vêtement (art.js : WEAR/ICON['id@skin']). --- */
+const BONUS = [
+  { stars: 5, id: 'bottes-pluie', skin: 'pois' },     // bottes à pois
+  { stars: 10, id: 'bonnet', skin: 'pompon' },        // bonnet à gros pompon
+  { stars: 15, id: 'parapluie', skin: 'grenouille' }, // parapluie grenouille
+];
 
 /* --- Niveaux : nombre de vêtements dans l'armoire (indispensables + intrus). --- */
 const LEVELS = {
   1: { wardrobe: 4 },
   2: { wardrobe: 7 },
-  3: { wardrobe: 10 },
+  3: { wardrobe: 10, order: true, socks: true }, // ordre réaliste, chaussettes dans les chaussures fermées
 };
 
 /* --- Réglages du jeu --- */

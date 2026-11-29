@@ -4,6 +4,8 @@
 //    les bons vêtements restent sur lui, ce qui manquait clignote dans l'armoire, et jamais un élément « faux » ;
 //  - un contresens (WEATHERS.<temps>.bad) → sa conséquence, et le vêtement retourne dans l'armoire ;
 //  - une fois : glisser un vêtement sur lui l'habille, taper le vêtement porté l'enlève ;
+//  - niveau 3, une fois : le manteau avant le pull → le pull glisse (« hein ? »), le manteau brille ; dans l'ordre, ça passe ;
+//  - une fois : la 5e étoile montre le cadeau (bottes à pois) et la manche suivante les dessine ;
 //  - une fois : la crème solaire s'étale en frottant le tube sur le visage, ou d'une tape sur le tube.
 // node tools/play-check.js [--only pluie,neige] [--level 1,2] [--size 1280x800]. Dernière ligne : VERDICT: OK|FAIL.
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -48,14 +50,17 @@ const server = http.createServer((req, res) => {
     const startRaw = (wid, lvl, extra = []) => page.evaluate(([wid, lvl, extra]) => {
       game.level = lvl; game.forced = wid; game.round = 0; startRound();
       if (extra.length) buildWardrobe([...new Set([...needs().flat().filter(id => CLOTHES[id]), ...extra])]);
-      return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: WEATHERS[wid].miss, win: WEATHERS[wid].win, bad: WEATHERS[wid].bad };
+      return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: needs().map((g, i) => missGag(i)), win: WEATHERS[wid].win, bad: WEATHERS[wid].bad };
     }, [wid, lvl, extra]);
-    const dress = async ids => { for (const id of ids) { await tap(`.habit[data-id="${id}"]`); await settle(); } };
+    // on habille dans l'ordre réaliste (chaussettes, bas, chaussures, haut, manteau…) : au niveau 3, l'inverse glisse
+    const LAYER = await page.evaluate(() => Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, ZONES[v.zone].layer])));
+    const dress = async ids => { for (const id of [...ids].sort((a, b) => LAYER[a] - LAYER[b])) { await tap(`.habit[data-id="${id}"]`); await settle(); } };
+    const undress = async () => { await page.evaluate(() => Object.values(game.worn).forEach(takeOff)); await page.waitForTimeout(150); };
     const goDoor = async () => { const r = (await S()).round; await tap('#porte'); return { ok: await waitBack(r), r }; };
 
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
     const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
-    let gestureDone = false, creamDone = false;
+    let gestureDone = false, creamDone = false, orderDone = false, giftDone = false;
     for (const wid of ids) {
       if (ONLY.length && !ONLY.includes(wid)) continue;
       for (const lvl of levels) {
@@ -85,7 +90,7 @@ const server = http.createServer((req, res) => {
           else if (!info.need[i].some(id => s.aide.includes(id))) fail(`${tag} sans ${info.need[i].join('/')} : ce qui manque ne clignote pas`);
           if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
           // on répare et on ressort → réussite
-          await dress([info.need[i][0]]);
+          await undress(); await dress(info.need.map(g => g[0])); // on répare : toute la tenue, dans l'ordre
           r = await goDoor(); s = await S(); played++;
           if (!r.ok || s.round === r.r) fail(`${tag} réparé : pas de réussite (scène ${s.scene})`);
         }
@@ -123,7 +128,31 @@ const server = http.createServer((req, res) => {
           }
           await page.evaluate(() => { gsap.globalTimeline.timeScale(20); });
         }
-        // 5. une fois : glisser pour habiller, taper sur lui pour enlever
+        // 5. niveau 3, une fois : ordre réaliste
+        if (lvl === 3 && !orderDone && (await page.evaluate(() => !!(CLOTHES.pull && CLOTHES.manteau && LEVELS[3].order)))) {
+          orderDone = true;
+          await start(wid, 3, ['pull', 'manteau']);
+          await tap('.habit[data-id="manteau"]'); await settle(); await page.waitForTimeout(200);
+          await tap('.habit[data-id="pull"]'); await page.waitForTimeout(500);
+          let o = await page.evaluate(() => ({ slip: game.lastSlip, worn: Object.values(game.worn), aide: $$('.habit.aide').map(n => n.dataset.id), faux: document.querySelectorAll('.faux, .croix, .erreur, .nope').length }));
+          if (o.slip !== 'pull' || o.worn.includes('pull') || !o.worn.includes('manteau') || !o.aide.includes('manteau') || o.faux) fail(`ordre : pull après manteau ${JSON.stringify(o)}`);
+          await tap('.habit[data-id="manteau"]'); await settle(); await page.waitForTimeout(200); // on enlève le manteau…
+          await tap('.habit[data-id="pull"]'); await settle(); await page.waitForTimeout(200);    // …le pull d'abord…
+          await tap('.habit[data-id="manteau"]'); await settle(); await page.waitForTimeout(200); // …puis le manteau
+          o = await page.evaluate(() => Object.values(game.worn));
+          if (!o.includes('pull') || !o.includes('manteau')) fail(`ordre : pull puis manteau ne passe pas ${JSON.stringify(o)}`);
+        }
+        // 6. une fois : le cadeau de la 5e étoile
+        if (!giftDone && (await page.evaluate(() => BONUS.some(b => b.stars === 5)))) {
+          giftDone = true;
+          await page.evaluate(() => { game.stars = 4; applySkins(); addStar({ x: 100, y: 100 }); });
+          await page.waitForTimeout(250);
+          const g = await page.evaluate(() => { const had = game.lastGift === BONUS.find(x => x.stars === 5).id; startRound(); const b = BONUS.find(x => x.stars === 5);
+            return { had, skin: SKINS[b.id], drawn: $(`.wear[data-id="${b.id}"]`).innerHTML === (WEAR[`${b.id}@${b.skin}`] || '').trim() || $(`.wear[data-id="${b.id}"]`).innerHTML.includes('#ff5c5c') }; });
+          if (!g.had || !g.skin || !g.drawn) fail(`cadeau 5 étoiles : ${JSON.stringify(g)}`);
+          await page.evaluate(() => { game.stars = 0; saveStars(); applySkins(); persoEl.innerHTML = characterSVG(); });
+        }
+        // 7. une fois : glisser pour habiller, taper sur lui pour enlever
         if (!gestureDone) {
           gestureDone = true;
           info = await start(wid, lvl);
