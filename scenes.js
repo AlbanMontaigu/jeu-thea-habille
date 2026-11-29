@@ -7,10 +7,11 @@
 /* La tenue va-t-elle ? Un indispensable qui manque d'abord (c'est la leçon), puis un contresens. */
 function verdict() {
   const w = WEATHERS[game.weather], worn = wornIds(), ng = needs();
-  const bad = worn.filter(id => w.bad[id]); // les contresens retournent dans l'armoire au retour, dans tous les cas
+  const badGag = id => w.bad[id] || CLOTHES[id].alwaysBad;
+  const bad = worn.filter(badGag); // les contresens retournent dans l'armoire au retour, dans tous les cas
   for (let i = 0; i < ng.length; i++)
     if (!ng[i].some(id => worn.includes(id))) return { gag: missGag(i), fix: ng[i].filter(id => CLOTHES[id]), remove: bad };
-  if (bad.length) return { gag: w.bad[bad[0]], fix: [], remove: bad };
+  if (bad.length) return { gag: badGag(bad[0]), fix: [], remove: bad };
   return { win: w.win };
 }
 
@@ -20,10 +21,11 @@ function goOut() {
   game.phase = 'dehors'; clearHelp();
   $$('.tube').forEach(n => n.remove());
   const v = verdict(), d = centerOf(porteEl), p = centerOf(persoEl);
+  const dy = porteEl.getBoundingClientRect().bottom - persoEl.getBoundingClientRect().bottom; // la porte est au fond, sur le mur
   sound('door');
   Scope.run(() => gsap.timeline()
     .to(leaf(), { scaleX: .15, transformOrigin: '0% 50%', duration: .3, ease: 'power2.out' })
-    .to(persoEl, { x: d.x - p.x, scale: .8, autoAlpha: 0, duration: .5, ease: 'power1.in' })
+    .to(persoEl, { x: d.x - p.x, y: dy, scale: .6, autoAlpha: 0, transformOrigin: '50% 100%', duration: .6, ease: 'power1.in' })
     .add(Scope.bind(() => outside(v))));
 }
 
@@ -56,10 +58,10 @@ function comeBack(v) {
     .to(persoEl, { autoAlpha: 0, duration: .25 })
     .add(Scope.bind(() => {
       backInside();
-      const dx = centerOf(porteEl).x - centerOf(placeEl).x;
+      const dx = centerOf(porteEl).x - centerOf(placeEl).x, dy = porteEl.getBoundingClientRect().bottom - placeEl.getBoundingClientRect().bottom;
       const tl = gsap.timeline();
       tl.set(leaf(), { scaleX: .15, transformOrigin: '0% 50%' })
-        .fromTo(persoEl, { x: dx, scale: .8, autoAlpha: 0 }, { x: 0, scale: 1, autoAlpha: 1, duration: .5, ease: 'power1.out' })
+        .fromTo(persoEl, { x: dx, y: dy, scale: .6, autoAlpha: 0, transformOrigin: '50% 100%' }, { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: .6, ease: 'power1.out' })
         .to(leaf(), { scaleX: 1, duration: .3 });
       if (AFTER[v.gag]) AFTER[v.gag](tl);
       tl.add(Scope.bind(() => {
@@ -145,6 +147,15 @@ const GAGS = {
     tl.to(persoEl, { keyframes: { rotation: [0, -5, 5, 0] }, duration: .6, transformOrigin: '50% 100%' })
       .add(() => setFace('moue'))
       .to({}, { duration: .5 });
+  },
+  /* avec des palmes : il avance en canard, flap flap… et pouf, il tombe (tout doucement) */
+  palmes(tl) {
+    tl.add(() => setFace('perplexe'), '+=.2');
+    for (let i = 0; i < 4; i++) tl.to(persoEl, { rotation: i % 2 ? 7 : -7, x: `+=${vm(2.5)}`, duration: .2, transformOrigin: '50% 100%' }).add(() => sound('pop'));
+    tl.to(persoEl, { rotation: -70, duration: .35, ease: 'power2.in' })
+      .add(() => { setFace('trempe'); const f = zonePoint('pieds'); sparkle(f.x, f.y, 6); })
+      .to(persoEl, { rotation: 0, x: 0, duration: .6, ease: 'back.out(1.5)' }, '+=.6')
+      .add(() => setFace('moue'));
   },
   /* pas de lunettes ni de casquette au soleil : il plisse les yeux, main en visière, il cherche à voir */
   ebloui(tl) {

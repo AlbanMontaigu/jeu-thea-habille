@@ -34,7 +34,10 @@ const ZONES = {
 
 /* --- Vêtements. tags = temps pour lesquels il est fait (sert aux intrus et à l'aide).
    under : au niveau 3 (ordre réaliste), se met AVANT ce qu'il y a dans ces zones (sinon il glisse : « hein ? »).
-   socks : chaussure fermée, au niveau 3 elle demande des chaussettes. --- */
+   socks : chaussure fermée, au niveau 3 elle demande des chaussettes.
+   trapFor : vêtement PIÈGE, il ressemble à celui qu'il faut pour ces temps (mis à sa place, c'est l'indispensable qui manque :
+             lunettes de piscine au soleil = ébloui). À partir du niveau 2, l'armoire en propose exprès.
+   alwaysBad : conséquence drôle quel que soit le temps (les palmes). --- */
 const CLOTHES = {
   parapluie:      { zone: 'tenue',   tags: ['pluie'] },
   cire:           { zone: 'manteau', tags: ['pluie'], under: ['cou'] },
@@ -54,6 +57,16 @@ const CLOTHES = {
   pull:           { zone: 'haut',    tags: ['froid', 'frais', 'neige'], under: ['manteau'] },
   chaussettes:    { zone: 'chaussettes', tags: ['froid', 'frais', 'neige', 'pluie'], under: ['pieds'] },
   pantalon:       { zone: 'bas',     tags: ['froid', 'frais', 'neige', 'pluie'] },
+  'pantalon-pluie': { zone: 'bas',   tags: ['pluie'] },
+  'pantalon-ski': { zone: 'bas',     tags: ['neige', 'froid'] },
+  /* --- vêtements pièges --- */
+  'lunettes-piscine': { zone: 'yeux',  tags: [], trapFor: ['soleil', 'chaud', 'soleil-hiver'] },
+  'bonnet-bain':  { zone: 'tete',    tags: [], trapFor: ['neige', 'froid', 'pluie-froide'] },
+  'gants-vaisselle': { zone: 'mains', tags: [], trapFor: ['neige', 'froid'] },
+  'parapluie-troue': { zone: 'tenue', tags: [], trapFor: ['pluie', 'pluie-froide'] },
+  maillot:        { zone: 'haut',    tags: ['chaud'], trapFor: ['frais', 'froid', 'neige'] },
+  chaussons:      { zone: 'pieds',   tags: [], trapFor: ['pluie', 'frais', 'neige'] },
+  palmes:         { zone: 'pieds',   tags: [], trapFor: ['pluie'], alwaysBad: 'palmes' },
   creme:          { zone: 'joues',   tags: ['soleil', 'chaud'], gesture: 'frotter' }, // un plus, jamais exigé : on la frotte sur les joues
 };
 
@@ -70,14 +83,14 @@ const WEATHERS = {
     seasons: ['printemps', 'automne'],
     need: [['parapluie', 'cire'], ['bottes-pluie']],
     miss: ['trempe', 'splotch'],
-    bad: { sandales: 'splotch', baskets: 'splotch' },
+    bad: { sandales: 'splotch', baskets: 'splotch', chaussons: 'splotch' },
     win: 'flaques',
   },
   neige: {
     seasons: ['hiver'], temp: 'froid',
-    need: [['bonnet'], ['manteau'], ['moufles'], ['apres-ski']],
-    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte'],
-    bad: { sandales: 'grelotte' },
+    need: [['bonnet'], ['manteau'], ['moufles'], ['apres-ski'], ['pantalon-ski', 'pantalon']],
+    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte', 'grelotte'],
+    bad: { sandales: 'grelotte', maillot: 'grelotte', chaussons: 'grelotte' },
     win: 'bonhomme',
   },
   soleil: { // soleil doux (printemps, automne)
@@ -96,32 +109,32 @@ const WEATHERS = {
   },
   frais: { // frais et nuageux, du vent
     seasons: ['printemps', 'automne'],
-    need: [['pull'], ['baskets']],
-    miss: ['atchoum', 'atchoum'],
-    bad: { sandales: 'atchoum' },
+    need: [['pull'], ['pantalon'], ['baskets']],
+    miss: ['atchoum', 'atchoum', 'atchoum'],
+    bad: { sandales: 'atchoum', maillot: 'atchoum' },
     win: 'cerf-volant',
   },
   froid: { // grand froid sans neige : sol givré, flaque gelée
     seasons: ['automne', 'hiver'], temp: 'froid',
-    need: [['manteau'], ['bonnet'], ['moufles']],
-    miss: ['grelotte', 'grelotte', 'grelotte'],
-    bad: { sandales: 'grelotte', short: 'grelotte' },
+    need: [['manteau'], ['bonnet'], ['moufles'], ['pantalon', 'pantalon-ski']],
+    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte'],
+    bad: { sandales: 'grelotte', short: 'grelotte', maillot: 'grelotte', chaussons: 'grelotte' },
     win: 'glissade',
   },
   /* temps mélangés : niveau 3 seulement */
   'pluie-froide': {
     look: 'pluie', temp: 'froid', levels: [3],
     seasons: ['automne', 'hiver'],
-    need: [['cire'], ['bonnet'], ['bottes-pluie']],
-    miss: ['trempe', 'grelotte', 'splotch'],
+    need: [['cire'], ['bonnet'], ['bottes-pluie'], ['pantalon-pluie', 'pantalon']],
+    miss: ['trempe', 'grelotte', 'splotch', 'grelotte'],
     bad: { sandales: 'splotch', baskets: 'splotch' },
     win: 'flaques',
   },
   'soleil-hiver': {
     look: 'soleil', temp: 'froid', levels: [3],
     seasons: ['hiver'],
-    need: [['lunettes'], ['manteau']],
-    miss: ['ebloui', 'grelotte'],
+    need: [['lunettes'], ['manteau'], ['pantalon', 'pantalon-ski']],
+    miss: ['ebloui', 'grelotte', 'grelotte'],
     bad: { sandales: 'grelotte', short: 'grelotte' },
     win: 'bonhomme',
   },
@@ -140,8 +153,8 @@ const BONUS = [
 /* --- Niveaux : nombre de vêtements dans l'armoire (indispensables + intrus). --- */
 const LEVELS = {
   1: { wardrobe: 4 },
-  2: { wardrobe: 7 },
-  3: { wardrobe: 10, order: true, socks: true }, // ordre réaliste, chaussettes dans les chaussures fermées
+  2: { wardrobe: 8, traps: 2 },
+  3: { wardrobe: 10, traps: 3, order: true, socks: true }, // ordre réaliste, chaussettes dans les chaussures fermées
 };
 
 /* --- Réglages du jeu --- */

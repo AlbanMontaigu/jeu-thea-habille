@@ -147,8 +147,10 @@ function pickWeather() {
 /* armoire : les indispensables (toutes leurs variantes) + des intrus, mélangés */
 function wardrobeFor() {
   const need = needs().flat().filter(id => CLOTHES[id]);
-  const others = shuffle(Object.keys(CLOTHES).filter(id => !need.includes(id)));
-  return shuffle([...need, ...others.slice(0, Math.max(0, LEVELS[game.level].wardrobe - need.length))]);
+  const traps = shuffle(Object.keys(CLOTHES).filter(id => !need.includes(id) && (CLOTHES[id].trapFor || []).some(t => t === game.weather || t === look())))
+    .slice(0, LEVELS[game.level].traps || 0); // les pièges de ce temps, exprès (niveaux 2 et 3)
+  const others = shuffle(Object.keys(CLOTHES).filter(id => !need.includes(id) && !traps.includes(id)));
+  return shuffle([...need, ...traps, ...others].slice(0, Math.max(need.length, LEVELS[game.level].wardrobe)));
 }
 
 function startRound() {
@@ -215,7 +217,7 @@ function lookAtWindow() { Scope.run(() => gsap.fromTo($$('.pupils', persoEl), { 
 let helpCalls = [], helpTween = null;
 function helpTargets() {
   const worn = wornIds(), w = WEATHERS[game.weather];
-  const bad = worn.filter(id => w.bad[id]);
+  const bad = worn.filter(id => w.bad[id] || CLOTHES[id].alwaysBad);
   if (bad.length) return bad.map(slotOf).filter(Boolean);
   const miss = needs().find(g => !g.some(id => worn.includes(id)));
   if (miss) return miss.map(slotOf).filter(Boolean);

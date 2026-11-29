@@ -2,7 +2,8 @@
 //  - tenue complète → porte → la scène joyeuse, une étoile, puis le temps suivant ;
 //  - un indispensable manquant (chaque groupe à tour de rôle) → la bonne conséquence drôle, il rentre tout seul,
 //    les bons vêtements restent sur lui, ce qui manquait clignote dans l'armoire, et jamais un élément « faux » ;
-//  - un contresens (WEATHERS.<temps>.bad) → sa conséquence, et le vêtement retourne dans l'armoire ;
+//  - un vêtement piège (lunettes de piscine au soleil…) à la place du bon → la conséquence du bon qui manque, le bon brille ;
+//  - un contresens (WEATHERS.<temps>.bad, et les palmes partout) → sa conséquence, et le vêtement retourne dans l'armoire ;
 //  - une fois : glisser un vêtement sur lui l'habille, taper le vêtement porté l'enlève ;
 //  - niveau 3, une fois : le manteau avant le pull → le pull glisse (« hein ? »), le manteau brille ; dans l'ordre, ça passe ;
 //  - une fois : la 5e étoile montre le cadeau (bottes à pois) et la manche suivante les dessine ;
@@ -50,7 +51,9 @@ const server = http.createServer((req, res) => {
     const startRaw = (wid, lvl, extra = []) => page.evaluate(([wid, lvl, extra]) => {
       game.level = lvl; game.forced = wid; game.round = 0; startRound();
       if (extra.length) buildWardrobe([...new Set([...needs().flat().filter(id => CLOTHES[id]), ...extra])]);
-      return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: needs().map((g, i) => missGag(i)), win: WEATHERS[wid].win, bad: WEATHERS[wid].bad };
+      return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: needs().map((g, i) => missGag(i)), win: WEATHERS[wid].win,
+        bad: { ...Object.fromEntries(Object.entries(CLOTHES).filter(([k, v]) => v.alwaysBad).map(([k, v]) => [k, v.alwaysBad])), ...WEATHERS[wid].bad },
+        traps: Object.keys(CLOTHES).filter(id => (CLOTHES[id].trapFor || []).includes(wid)) };
     }, [wid, lvl, extra]);
     // on habille dans l'ordre réaliste (chaussettes, bas, chaussures, haut, manteau…) : au niveau 3, l'inverse glisse
     const LAYER = await page.evaluate(() => Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, ZONES[v.zone].layer])));
@@ -103,6 +106,17 @@ const server = http.createServer((req, res) => {
           const want = blocked >= 0 ? info.miss[blocked] : gag; // le contresens prend la place d'un indispensable : c'est lui qui manque
           if (!r.ok || s.scene !== want) fail(`${tag} avec ${badId} : scène ${s.scene}, attendu ${want}`);
           else if (s.worn.includes(badId)) fail(`${tag} avec ${badId} : il le porte encore après être rentré`);
+          if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
+        }
+        // 3 bis. vêtements pièges : mis à la place du bon, c'est la conséquence du bon qui manque, et le bon brille
+        for (const trap of info.traps) {
+          const gi = info.need.findIndex(g => g.every(id => info.zone[id] === info.zone[trap]));
+          if (gi < 0) continue; // à ce niveau, rien d'indispensable dans sa zone
+          info = await start(wid, lvl, [trap]);
+          await dress([...info.need.filter((g, k) => k !== gi).map(g => g[0]), trap]);
+          r = await goDoor(); s = await S(); played++;
+          if (!r.ok || s.scene !== info.miss[gi]) fail(`${tag} piège ${trap} : scène ${s.scene}, attendu ${info.miss[gi]}`);
+          else if (!info.need[gi].some(id => s.aide.includes(id))) fail(`${tag} piège ${trap} : ${info.need[gi].join('/')} ne brille pas`);
           if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
         }
         // 4. crème solaire (un temps qui la propose) : frotter en glissant le tube sur le visage, puis une tape sur le tube

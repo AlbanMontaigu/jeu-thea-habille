@@ -114,7 +114,7 @@ function rubCream(id) {
 function react(id) {
   const w = WEATHERS[game.weather];
   const good = needs().some(g => g.includes(id)) || CLOTHES[id].tags.includes(game.weather) || CLOTHES[id].tags.includes(look()) || CLOTHES[id].tags.includes(temp());
-  if (w.bad[id]) setFace('moue');
+  if (w.bad[id] || CLOTHES[id].alwaysBad) setFace('moue');
   else if (good) { setFace('sourire'); later(1.1, () => setFace(idleFace())); }
   else setFace(idleFace());
   bump(persoEl);

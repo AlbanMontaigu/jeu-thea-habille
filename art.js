@@ -38,6 +38,7 @@ const boot = (x, flip, c, line, top = 284) => {
 
 /* partie dessinée DERRIÈRE la tête (le manche du parapluie passe derrière, la toile au-dessus) */
 const WEAR_BACK = {
+  'parapluie-troue': `<path transform="rotate(-6 173 228)" d="M173 50 L173 238 Q173 252 163 252 Q154 252 154 243" stroke="#6b6b6b" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   parapluie: `<path transform="rotate(-6 173 228)" d="M173 50 L173 238 Q173 252 163 252 Q154 252 154 243" stroke="#555" stroke-width="5" fill="none" stroke-linecap="round"/>`,
 };
 const mirror = g => g + `<g transform="translate(260 0) scale(-1 1)">${g}</g>`; // pied / main gauche → les deux
@@ -99,6 +100,34 @@ const WEAR = {
     <path d="M104 232 L156 232 M118 240 L118 314 M142 240 L142 314" stroke="#2f4f9e" stroke-width="2"/>`,
   chaussettes: mirror(`<path d="M109 294 L129 294 L129 322 Q129 334 117 334 L101 334 Q94 334 96 326 Q99 318 109 318 Z" fill="#fff" stroke="#d6dde6" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M109 300 L129 300 M109 307 L129 307" stroke="#ff5c93" stroke-width="3.5"/>`),
+  'pantalon-pluie': `<path d="M104 224 L156 224 L154 320 L133 320 L130 252 L127 320 L106 320 Z" fill="#ffd23f" stroke="#d9a400" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M106 296 L127 296 M133 296 L154 296" stroke="#cfd8dc" stroke-width="5"/><path d="M130 232 L130 250" stroke="#d9a400" stroke-width="2.5"/>`,
+  'pantalon-ski': `<path d="M101 224 L159 224 L158 322 L133 322 L130 254 L127 322 L102 322 Z" fill="#3a4fb0" stroke="#26357a" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="112" y="178" width="36" height="50" rx="5" fill="#3a4fb0" stroke="#26357a" stroke-width="3"/>
+    <path d="M114 180 L108 152 M146 180 L152 152" stroke="#26357a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M104 262 L126 262 M134 262 L157 262 M104 292 L127 292 M133 292 L157 292" stroke="#26357a" stroke-width="2.5"/>
+    <rect x="122" y="194" width="16" height="10" rx="2" fill="#7ed4ff"/>`,
+  'lunettes-piscine': `<path d="M86 104 Q130 96 174 104" stroke="#2a8cc4" stroke-width="5" fill="none"/>
+    <ellipse cx="113" cy="105" rx="13" ry="10" fill="rgba(126,200,255,.45)" stroke="#2a8cc4" stroke-width="3.5"/>
+    <ellipse cx="147" cy="105" rx="13" ry="10" fill="rgba(126,200,255,.45)" stroke="#2a8cc4" stroke-width="3.5"/>
+    <path d="M126 104 L134 104" stroke="#2a8cc4" stroke-width="3.5"/><path d="M106 100 L111 98" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
+  'bonnet-bain': `<path d="M83 98 Q80 40 130 40 Q180 40 177 98 Q130 86 83 98 Z" fill="#7ed4ff" stroke="#3fa9d6" stroke-width="3"/>
+    <g fill="#fff"><circle cx="110" cy="60" r="5"/><circle cx="150" cy="56" r="5"/><circle cx="130" cy="72" r="4"/><circle cx="96" cy="80" r="4"/><circle cx="164" cy="78" r="4"/></g>
+    <g fill="#ffd23f"><circle cx="110" cy="60" r="2"/><circle cx="150" cy="56" r="2"/></g>`,
+  'gants-vaisselle': mirror(`<path d="M74 194 L102 194 L99 206 L77 206 Z" fill="#ffe14d" stroke="#d4b000" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M78 204 L98 204 L98 238 Q98 250 88 250 Q78 250 78 238 Z" fill="#ffe14d" stroke="#d4b000" stroke-width="2.5"/>
+    <path d="M82 244 L82 252 M88 246 L88 254 M94 244 L94 252" stroke="#d4b000" stroke-width="4" stroke-linecap="round"/>`),
+  'parapluie-troue': `<g transform="rotate(-6 173 228)">
+    <path d="M93 52 Q173 -14 253 52 L240 44 L228 54 Q213 42 200 52 L188 40 L176 54 Q153 42 140 52 L126 42 L114 54 Q103 44 93 52 Z" fill="#9aa7b8" stroke="#6b7a8c" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#e8f2ff" stroke="#6b7a8c" stroke-width="2"><circle cx="140" cy="30" r="7"/><circle cx="196" cy="26" r="6"/><circle cx="170" cy="40" r="5"/><circle cx="222" cy="40" r="4"/></g>
+    <circle cx="173" cy="9" r="4" fill="#6b6b6b"/></g>`,
+  maillot: `<path d="M112 150 L114 168 Q104 176 104 196 L104 232 L156 232 L156 196 Q156 176 146 168 L148 150 L142 150 L138 166 Q130 172 122 166 L118 150 Z" fill="#ff6fa5" stroke="#e0407f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M104 230 L156 230 L156 248 Q143 256 132 246 L128 246 Q117 256 104 248 Z" fill="#ff6fa5" stroke="#e0407f" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#fff"><circle cx="118" cy="190" r="3.5"/><circle cx="140" cy="200" r="3.5"/><circle cx="126" cy="218" r="3.5"/><circle cx="146" cy="232" r="3"/><circle cx="114" cy="238" r="3"/><circle cx="132" cy="184" r="3"/></g>`,
+  chaussons: mirror(`<path d="M92 334 Q88 316 110 314 Q130 314 130 328 Q130 337 118 337 L98 337 Q92 337 92 334 Z" fill="#c9a0dc" stroke="#9b6bb5" stroke-width="2.5"/>
+    <circle cx="101" cy="318" r="6" fill="#fff" stroke="#e3d3ec" stroke-width="1.5"/>`),
+  palmes: mirror(`<path d="M108 316 L130 316 L132 330 Q116 356 72 350 Q66 340 78 332 Q94 326 108 324 Z" fill="#2ec4b6" stroke="#1d8c82" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M110 330 Q96 338 80 342 M118 332 Q104 344 90 348" stroke="#1d8c82" stroke-width="2" fill="none"/>`),
   /* --- accessoires bonus (BONUS dans content.js) --- */
   'bottes-pluie@pois': mirror(boot(119, false, '#ff5c5c', '#c43c3c') + `<g fill="#fff"><circle cx="115" cy="294" r="3"/><circle cx="124" cy="304" r="3"/><circle cx="113" cy="312" r="3"/><circle cx="104" cy="327" r="3"/><circle cx="124" cy="322" r="2.6"/></g>`),
   'bonnet@pompon': `<path d="M83 94 Q82 38 130 38 Q178 38 177 94 Z" fill="#ff8fb1" stroke="#e0607f" stroke-width="3"/>
@@ -164,6 +193,30 @@ const ICON = {
     <path d="M36 50 L43 57 L50 50 L57 57 L64 50 M36 64 L43 71 L50 64 L57 71 L64 64" stroke="#fff3d6" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
   pantalon: `<path d="M22 8 L78 8 L84 94 L58 94 L50 34 L42 94 L16 94 Z" fill="#4a6fd1" stroke="#2f4f9e" stroke-width="3" stroke-linejoin="round"/>
     <path d="M22 18 L78 18 M32 26 L28 88 M68 26 L72 88" stroke="#2f4f9e" stroke-width="2.5"/>`,
+  'pantalon-pluie': `<path d="M22 8 L78 8 L84 94 L58 94 L50 34 L42 94 L16 94 Z" fill="#ffd23f" stroke="#d9a400" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M20 72 L44 72 M56 72 L82 72" stroke="#cfd8dc" stroke-width="6"/>`,
+  'pantalon-ski': `<path d="M18 30 L82 30 L86 96 L58 96 L50 50 L42 96 L14 96 Z" fill="#3a4fb0" stroke="#26357a" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="34" y="6" width="32" height="30" rx="4" fill="#3a4fb0" stroke="#26357a" stroke-width="3"/><path d="M36 8 L28 2 M64 8 L72 2" stroke="#26357a" stroke-width="5" stroke-linecap="round"/>
+    <rect x="42" y="14" width="16" height="9" rx="2" fill="#7ed4ff"/><path d="M16 66 L44 66 M56 66 L84 66" stroke="#26357a" stroke-width="2.5"/>`,
+  'lunettes-piscine': `<path d="M2 48 Q50 36 98 48" stroke="#2a8cc4" stroke-width="5" fill="none"/>
+    <ellipse cx="30" cy="50" rx="17" ry="13" fill="rgba(126,200,255,.45)" stroke="#2a8cc4" stroke-width="4"/><ellipse cx="70" cy="50" rx="17" ry="13" fill="rgba(126,200,255,.45)" stroke="#2a8cc4" stroke-width="4"/>
+    <path d="M47 49 L53 49" stroke="#2a8cc4" stroke-width="4"/><path d="M20 45 L27 42" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  'bonnet-bain': `<path d="M14 76 Q12 20 50 20 Q88 20 86 76 Q50 64 14 76 Z" fill="#7ed4ff" stroke="#3fa9d6" stroke-width="3"/>
+    <g fill="#fff"><circle cx="34" cy="40" r="6"/><circle cx="64" cy="36" r="6"/><circle cx="50" cy="56" r="5"/><circle cx="24" cy="62" r="4"/><circle cx="76" cy="60" r="4"/></g>
+    <g fill="#ffd23f"><circle cx="34" cy="40" r="2.5"/><circle cx="64" cy="36" r="2.5"/></g>`,
+  'gants-vaisselle': `<g fill="#ffe14d" stroke="#d4b000" stroke-width="3" stroke-linejoin="round">
+    <path d="M8 6 L42 6 L38 22 L12 22 Z"/><path d="M14 20 L36 20 L36 70 Q36 86 25 86 Q14 86 14 70 Z"/>
+    <path d="M58 6 L92 6 L88 22 L62 22 Z"/><path d="M64 20 L86 20 L86 70 Q86 86 75 86 Q64 86 64 70 Z"/></g>
+    <path d="M18 80 L18 94 M25 82 L25 96 M32 80 L32 94 M68 80 L68 94 M75 82 L75 96 M82 80 L82 94" stroke="#d4b000" stroke-width="5" stroke-linecap="round"/>`,
+  'parapluie-troue': `<path d="M50 30 L50 80 Q50 92 40 92 Q32 92 32 84" stroke="#6b6b6b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M6 52 Q50 4 94 52 L86 46 L78 54 Q70 46 62 52 L56 44 L48 54 Q38 46 30 52 L22 44 L14 54 Z" fill="#9aa7b8" stroke="#6b7a8c" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#fdf8ee" stroke="#6b7a8c" stroke-width="2"><circle cx="34" cy="32" r="6"/><circle cx="64" cy="28" r="5"/><circle cx="50" cy="42" r="4"/><circle cx="78" cy="42" r="3.5"/></g>`,
+  maillot: `<path d="M30 6 L34 24 Q20 34 20 56 L20 76 Q36 92 50 82 Q64 92 80 76 L80 56 Q80 34 66 24 L70 6 L62 6 L58 22 Q50 30 42 22 L38 6 Z" fill="#ff6fa5" stroke="#e0407f" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#fff"><circle cx="34" cy="50" r="4"/><circle cx="60" cy="58" r="4"/><circle cx="44" cy="70" r="4"/><circle cx="66" cy="40" r="3.5"/><circle cx="50" cy="44" r="3"/></g>`,
+  chaussons: `<g fill="#c9a0dc" stroke="#9b6bb5" stroke-width="3"><path d="M6 76 Q2 40 26 36 Q46 36 46 66 Q46 84 32 84 L14 84 Q6 84 6 76 Z"/><path d="M94 76 Q98 40 74 36 Q54 36 54 66 Q54 84 68 84 L86 84 Q94 84 94 76 Z"/></g>
+    <circle cx="20" cy="42" r="8" fill="#fff" stroke="#e3d3ec" stroke-width="2"/><circle cx="80" cy="42" r="8" fill="#fff" stroke="#e3d3ec" stroke-width="2"/>`,
+  palmes: `<g fill="#2ec4b6" stroke="#1d8c82" stroke-width="3" stroke-linejoin="round"><path d="M18 8 L38 8 L44 30 Q48 70 28 96 Q4 88 4 60 Q6 34 18 26 Z"/><path d="M82 8 L62 8 L56 30 Q52 70 72 96 Q96 88 96 60 Q94 34 82 26 Z"/></g>
+    <path d="M28 40 L20 80 M34 42 L34 86 M72 40 L80 80 M66 42 L66 86" stroke="#1d8c82" stroke-width="2"/>`,
   chaussettes: `<g fill="#fff" stroke="#d6dde6" stroke-width="3" stroke-linejoin="round"><path d="M14 10 L38 10 L38 66 Q38 86 22 86 L8 86 Q0 86 2 76 Q4 66 14 64 Z"/><path d="M62 10 L86 10 L86 64 Q96 66 98 76 Q100 86 92 86 L78 86 Q62 86 62 66 Z"/></g>
     <path d="M14 20 L38 20 M14 30 L38 30 M62 20 L86 20 M62 30 L86 30" stroke="#ff5c93" stroke-width="5"/>`,
   'bottes-pluie@pois': `<g fill="#ff5c5c" stroke="#c43c3c" stroke-width="3" stroke-linejoin="round">

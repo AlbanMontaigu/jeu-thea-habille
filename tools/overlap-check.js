@@ -96,7 +96,12 @@ const PAGE_HELPERS = () => {
     const check = async tag => {
       await page.waitForTimeout(60);
       await page.evaluate(() => gsap.globalTimeline.getChildren(true, true, false).forEach(t => t.data === 'pop' && t.progress(1)));
-      const iss = await page.evaluate(() => window.__measure());
+      let iss = await page.evaluate(() => window.__measure());
+      if (iss.length) { // une animation en cours (vêtement qui glisse, case qui « pop ») fausse une mesure : on remesure une fois
+        await page.waitForTimeout(500);
+        await page.evaluate(() => gsap.globalTimeline.getChildren(true, true, false).forEach(t => t.data === 'pop' && t.progress(1)));
+        iss = await page.evaluate(() => window.__measure());
+      }
       total++; if (iss.length) { bad++; out.push(`  ✗ ${tag} : ${iss.join(' ; ')}`); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${w}x${h}-${tag}.png`) }); }
     };
     const waitPhase = (ph, t = 6000) => page.waitForFunction(ph => game.phase === ph, ph, { timeout: t }).catch(() => {});
