@@ -21,12 +21,14 @@ https://habille.montaigu.org — le personnage (Théa en avatar dessiné) attend
 - `startRound` remet à zéro **explicitement** le personnage et la porte (`clearProps`) : défaire la portée ne suffit pas quand une animation en a écrasé une autre.
 - Ajouter un temps ou un vêtement = `content.js` + `art.js` (+ une scène dans `scenes.js` si nouvelle conséquence). Le moteur ne bouge pas.
 - Une zone = une seule pièce ; en mettre une autre renvoie la première dans l'armoire.
+- Grilles en `minmax(0, …fr)` + `min-width: 0`, bande du haut `overflow: hidden` : une piste `fr` ne descend jamais sous le contenu minimal. Le 29/11, au bout d'une trentaine d'étoiles, la bande dépassait l'écran en portrait et poussait la chambre (porte comprise) hors de l'écran : porte injoignable. `overlap-check` met 64 étoiles (pire cas) pour le voir.
 - Accessoire bonus = dessin `WEAR['id@skin']` + `ICON['id@skin']` dans art.js, et une ligne `BONUS` : rien d'autre à toucher.
 
 ## Tester (obligatoire avant mise en ligne)
 
 - `node tools/play-check.js --only pluie --level 1 2>&1 | tail -20` : joue réussite, crème solaire (à vitesse réelle, sinon le repli à 5 s masque un frottement cassé), chaque indispensable manquant (bonne conséquence, il rentre, ce qui manque clignote, jamais de « faux »), contresens, glisser et taper pour enlever.
 - `node tools/overlap-check.js --only pluie --level 1 --size 1280x800,768x1024 2>&1 | tail -20` pendant le dev (un écran faux est remesuré une fois 0,5 s plus tard : une animation en cours ne compte pas, un vrai défaut reste) (sans filtre = suite complète, gros changement seulement) : chevauchements et cibles ≥ 12 vmin sur 6 tailles, chambre / habillé / dehors / retour, avec le vrai 🔄 du kit.
+- `play-check` : la porte attend que la sortie COMMENCE (phase « dehors ») avant d'attendre la fin ; sinon une porte qui ne répond pas passe pour une sortie finie et tout se décale (22 échecs en cascade).
 - Test de mutation : committer d'abord, casser par `sed`, restaurer par le `sed` inverse — jamais `git checkout <fichier>` (il efface aussi le travail non commité).
 - Dans un test Playwright, `page.evaluate(() => { gsap.globalTimeline.timeScale(20); })` **avec accolades** : renvoyer la timeline fait boucler la sérialisation.
 
