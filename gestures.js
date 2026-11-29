@@ -28,6 +28,7 @@ function wear(id) {
   const zone = CLOTHES[id].zone, old = game.worn[zone], slot = slotOf(id);
   const blocker = LEVELS[game.level].order && (CLOTHES[id].under || []).map(z => game.worn[z]).find(Boolean);
   if (blocker) return slip(id, blocker); // niveau 3 : ça se met avant (chaussettes avant les bottes…)
+  if (old && game.fixed.has(old)) return bump(persoEl); // niveau 1 : la tenue de base reste
   if (old) takeOff(old);
   if (CLOTHES[id].gesture === 'frotter') return rubCream(id);
   game.worn[zone] = id;
@@ -44,6 +45,7 @@ function wear(id) {
 function takeOff(id) {
   const zone = CLOTHES[id].zone, slot = slotOf(id);
   if (game.worn[zone] !== id) return;
+  if (game.fixed.has(id) || !slot) return bump(persoEl); // tenue de base du niveau 1 : elle reste
   const from = zonePoint(zone);
   delete game.worn[zone];
   wearEls(id).forEach(n => { n.style.display = 'none'; });
@@ -126,7 +128,8 @@ function tapPerso(e) {
   poke();
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(persoSvg().getScreenCTM().inverse());
   const area = z => (ZONE_BOX[z][2] - ZONE_BOX[z][0]) * (ZONE_BOX[z][3] - ZONE_BOX[z][1]);
-  const hit = Object.keys(game.worn).filter(z => { const [x1, y1, x2, y2] = ZONE_BOX[z]; return p.x >= x1 - 6 && p.x <= x2 + 6 && p.y >= y1 - 6 && p.y <= y2 + 6; })
+  // la tenue de base (niveau 1) ne s'enlève pas : on vise ce qui est par-dessus
+  const hit = Object.keys(game.worn).filter(z => !game.fixed.has(game.worn[z])).filter(z => { const [x1, y1, x2, y2] = ZONE_BOX[z]; return p.x >= x1 - 6 && p.x <= x2 + 6 && p.y >= y1 - 6 && p.y <= y2 + 6; })
     .sort((a, b) => area(a) - area(b))[0];
   if (hit) takeOff(game.worn[hit]); else bump(persoEl);
 }
@@ -137,8 +140,8 @@ function tapDoor() {
   goOut();
 }
 
+/* une tape = pointerdown, comme dans la cuisine : la réaction part dès que le doigt touche (retour < 100 ms) */
 function bindGestures() {
-  persoEl.addEventListener('click', tapPerso);
-  porteEl.addEventListener('pointerdown', () => { if (game.phase === 'habille') bump(porteEl); });
-  porteEl.addEventListener('click', tapDoor);
+  persoEl.addEventListener('pointerdown', e => { e.preventDefault(); tapPerso(e); });
+  porteEl.addEventListener('pointerdown', e => { e.preventDefault(); if (game.phase !== 'habille') return; bump(porteEl); tapDoor(); });
 }

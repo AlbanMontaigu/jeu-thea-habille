@@ -9,9 +9,14 @@ function verdict() {
   const w = WEATHERS[game.weather], worn = wornIds(), ng = needs();
   const badGag = id => w.bad[id] || CLOTHES[id].alwaysBad;
   const bad = worn.filter(badGag); // les contresens retournent dans l'armoire au retour, dans tous les cas
-  for (let i = 0; i < ng.length; i++)
-    if (!ng[i].some(id => worn.includes(id))) return { gag: missGag(i), fix: ng[i].filter(id => CLOTHES[id]), remove: bad };
-  if (bad.length) return { gag: badGag(bad[0]), fix: [], remove: bad };
+  for (let i = 0; i < ng.length; i++) {
+    if (ng[i].some(id => worn.includes(id))) continue;
+    const zone = CLOTHES[ng[i][0]].zone, occ = game.worn[zone], fix = ng[i].filter(id => CLOTHES[id]);
+    if (occ && badGag(occ)) return { gag: badGag(occ), fix, remove: bad, zone };        // un contresens à sa place : SA conséquence
+    if (occ && missGag(i) === 'oups') continue;                                          // il a quelque chose à cet endroit : pas en sous-vêtements
+    return { gag: missGag(i), fix, remove: bad, zone };
+  }
+  if (bad.length) return { gag: badGag(bad[0]), fix: [], remove: bad, zone: CLOTHES[bad[0]].zone, item: bad[0] };
   return { win: w.win };
 }
 
@@ -42,8 +47,47 @@ function outside(v) {
     .fromTo(persoEl, { rotation: -4 }, { rotation: 4, duration: .1, repeat: 5, yoyo: true, transformOrigin: '50% 100%' }, 0)
     .set(persoEl, { rotation: 0 });
   (v.win ? WINS[v.win] : GAGS[v.gag])(tl);
+  tl.add(Scope.bind(() => feel(v)), .9); // ce qu'il ressent, en images
   if (v.win) tl.add(Scope.bind(() => win()), '+=.2');
   else tl.add(Scope.bind(() => comeBack(v)), `+=${SETTINGS.outsideS / 3}`);
+}
+
+/* ====== Ce qu'il ressent dehors, en images (aucun mot) ======
+   Conséquence drôle : une bulle de pensée à côté de lui, avec l'émoticône de ce qu'il ressent et le dessin du vêtement
+   qui lui manque (ou de celui qui ne va pas), plus un cercle qui pulse sur la partie du corps concernée.
+   Réussite : des cœurs qui montent. La bulle ne touche jamais le personnage (test de chevauchement). */
+const FEEL = { trempe: '💧', splotch: '💦', grelotte: '🥶', atchoum: '🤧', ebloui: '😣', sueur: '🥵', brule: '🔥',
+  pue: '🤢', palmes: '😵', oups: '😳', aie: '🤕' };
+function feel(v) {
+  if (v.win) {
+    const h = zonePoint('tete');
+    Scope.run(() => ['❤️', '😄', '❤️', '💛', '❤️'].forEach((e, i) => {
+      const c = el('div', 'coeur', e); fx.appendChild(c);
+      gsap.fromTo(c, { x: h.x + (i - 2) * vm(6), y: h.y - vm(8), xPercent: -50, yPercent: -50, scale: .3, opacity: 0 },
+        { y: h.y - vm(26), scale: 1, opacity: 1, duration: .9, delay: i * .15, ease: 'back.out(2)',
+          onComplete: () => gsap.to(c, { opacity: 0, duration: .5, delay: .6, onComplete: () => c.remove() }) });
+    }));
+    return;
+  }
+  const deco = $('.dehors-deco', dehorsEl), d = deco.getBoundingClientRect(), body = $('.body', persoEl).getBoundingClientRect();
+  const show = v.fix[0] || v.item;
+  const b = el('div', 'pensee', `<span class="emo">${FEEL[v.gag] || '😕'}</span>${show ? `<span class="besoin">${art(show)}</span>` : ''}`);
+  deco.appendChild(b);
+  const W = b.offsetWidth, H = b.offsetHeight, gap = vm(8), pad = vm(2);
+  const clamp = (x, a, z) => Math.max(a, Math.min(z, x));
+  let left, top;
+  if (d.right - body.right - gap - pad >= W) { left = body.right - d.left + gap; top = clamp(body.top - d.top, pad, d.height - H - pad); }           // à droite
+  else if (body.top - d.top - gap / 2 - pad >= H) { left = clamp(body.left - d.left + body.width / 2 - W / 2, pad, d.width - W - pad); top = body.top - d.top - H - gap / 2; } // au-dessus
+  else { left = pad; top = pad; }                                                                                                                     // en dernier recours
+  gsap.set(b, { left, top });
+  popIn(b);
+  Scope.run(() => gsap.to($('.emo', b), { scale: 1.15, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut' }));
+  // le cercle sur la partie du corps (tête, mains, pieds…)
+  if (v.zone && ZONE_PT[v.zone]) {
+    const p = zonePoint(v.zone), r = el('div', 'douleur'); fx.appendChild(r);
+    Scope.run(() => gsap.fromTo(r, { x: p.x, y: p.y, xPercent: -50, yPercent: -50, scale: .4, opacity: 1 },
+      { scale: 1.6, opacity: 0, duration: .9, repeat: 2, ease: 'power1.out', onComplete: () => r.remove() }));
+  }
 }
 
 /* remet le personnage dans la chambre (fin de sortie, ou nouvelle manche) */
@@ -148,6 +192,29 @@ const GAGS = {
       .add(() => setFace('moue'))
       .to({}, { duration: .5 });
   },
+  /* oublié le haut ou le bas : il se regarde… oups, il est en culotte ! tout rouge, il trépigne */
+  oups(tl) {
+    tl.add(() => setFace('perplexe'), '+=.2')
+      .to(persoEl, { rotation: 5, duration: .35, transformOrigin: '50% 100%' })
+      .add(() => setFace('gene'), '+=.25')
+      .to(persoEl, { rotation: 0, scaleX: .92, scaleY: .96, duration: .2 })
+      .to(persoEl, { x: -vm(2), duration: .08, yoyo: true, repeat: 7 })
+      .to(persoEl, { scaleX: 1, scaleY: 1, x: 0, duration: .2 })
+      .to({}, { duration: .4 });
+  },
+  /* pieds nus : aïe, un caillou ! il sautille sur un pied */
+  aie(tl) {
+    const deco = $('.dehors-deco', dehorsEl);
+    tl.add(() => { const c = el('div', 'caillou'); deco.appendChild(c); const f = zonePoint('pieds'), d = deco.getBoundingClientRect();
+      gsap.set(c, { left: f.x - d.left - vm(4), top: f.y - d.top - vm(1) }); })
+      .add(() => setFace('trempe'), '+=.3');
+    for (let i = 0; i < 4; i++) {
+      tl.to(persoEl, { y: -vm(5), rotation: 8, duration: .16, transformOrigin: '50% 100%' })
+        .to(persoEl, { y: 0, rotation: 4, duration: .14 })
+        .add(() => { const f = zonePoint('pieds'); sparkle(f.x, f.y, 4); });
+    }
+    tl.to(persoEl, { rotation: 0, duration: .2 });
+  },
   /* avec des palmes : il avance en canard, flap flap… et pouf, il tombe (tout doucement) */
   palmes(tl) {
     tl.add(() => setFace('perplexe'), '+=.2');
@@ -206,6 +273,7 @@ const GAGS = {
 
 /* ====== De retour dans la chambre ====== */
 const AFTER = {
+  oups(tl) { tl.add(() => setFace('moue')); },
   /* il s'ébroue comme un chien */
   trempe(tl) {
     tl.to(persoEl, { keyframes: { rotation: [0, -9, 9, -9, 9, -6, 6, 0] }, duration: .8, ease: 'none', transformOrigin: '50% 100%' })

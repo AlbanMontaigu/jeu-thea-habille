@@ -77,65 +77,75 @@ const CLOTHES = {
    win   : la petite scène joyeuse dehors.
    seasons : saisons possibles (l'arbre dehors).
    look  : décor dehors (par défaut l'id du temps) ; temp : 'froid' (buée, thermomètre bleu) ou 'chaud' (thermomètre rouge).
-   levels : niveaux où ce temps peut tomber (par défaut tous). --- */
+   levels : niveaux où ce temps peut tomber (par défaut tous).
+   base  : au niveau 1, il est déjà habillé de ça (jamais en sous-vêtements) et on ne cherche que le 1er indispensable.
+   Aux niveaux 2 et 3 il part en sous-vêtements : un haut, un bas et des chaussures sont toujours dans `need`
+   (haut ou bas vide = « oups », il se cache). Un vêtement contresens à la place d'un indispensable = SA conséquence. --- */
 const WEATHERS = {
   pluie: {
     seasons: ['printemps', 'automne'],
-    need: [['parapluie', 'cire'], ['bottes-pluie']],
-    miss: ['trempe', 'splotch'],
+    base: ['pull', 'pantalon', 'bottes-pluie'],
+    need: [['parapluie', 'cire'], ['bottes-pluie'], ['teeshirt', 'pull'], ['pantalon', 'pantalon-pluie']],
+    miss: ['trempe', 'splotch', 'oups', 'oups'],
     bad: { sandales: 'splotch', baskets: 'splotch', chaussons: 'splotch' },
     win: 'flaques',
   },
   neige: {
     seasons: ['hiver'], temp: 'froid',
-    need: [['bonnet'], ['manteau'], ['moufles'], ['apres-ski'], ['pantalon-ski', 'pantalon']],
-    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte', 'grelotte'],
-    bad: { sandales: 'grelotte', maillot: 'grelotte', chaussons: 'grelotte' },
+    base: ['pull', 'pantalon-ski', 'apres-ski'],
+    need: [['bonnet'], ['manteau'], ['moufles'], ['apres-ski'], ['pantalon-ski', 'pantalon'], ['pull']],
+    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte', 'oups', 'grelotte'],
+    bad: { sandales: 'grelotte', maillot: 'grelotte', chaussons: 'grelotte', short: 'grelotte', teeshirt: 'grelotte' },
     win: 'bonhomme',
   },
   soleil: { // soleil doux (printemps, automne)
     seasons: ['printemps', 'automne'],
-    need: [['lunettes'], ['casquette', 'chapeau']],
-    miss: ['ebloui', 'ebloui'],
+    base: ['teeshirt', 'pantalon', 'baskets'],
+    need: [['lunettes'], ['casquette', 'chapeau'], ['teeshirt', 'pull'], ['pantalon', 'short'], ['baskets', 'sandales']],
+    miss: ['ebloui', 'ebloui', 'oups', 'oups', 'aie'],
     bad: {},
     win: 'bulles',
   },
-  chaud: { // grand soleil d'été
+  chaud: { // grand soleil d'été : tenue légère
     seasons: ['ete'], temp: 'chaud',
-    need: [['casquette', 'chapeau'], ['lunettes'], ['sandales']],
-    miss: ['ebloui', 'ebloui', 'brule'],
-    bad: { manteau: 'sueur', cire: 'sueur', bonnet: 'sueur', moufles: 'sueur', echarpe: 'sueur', 'apres-ski': 'sueur', pull: 'sueur' },
+    base: ['teeshirt', 'short', 'sandales'],
+    need: [['casquette', 'chapeau'], ['lunettes'], ['sandales'], ['teeshirt'], ['short']],
+    miss: ['ebloui', 'ebloui', 'brule', 'oups', 'oups'],
+    bad: { manteau: 'sueur', cire: 'sueur', bonnet: 'sueur', moufles: 'sueur', echarpe: 'sueur', 'apres-ski': 'sueur', pull: 'sueur',
+      pantalon: 'sueur', 'pantalon-ski': 'sueur', 'pantalon-pluie': 'sueur' },
     win: 'glace',
   },
   frais: { // frais et nuageux, du vent
     seasons: ['printemps', 'automne'],
+    base: ['pantalon', 'baskets'],
     need: [['pull'], ['pantalon'], ['baskets']],
-    miss: ['atchoum', 'atchoum', 'atchoum'],
-    bad: { sandales: 'atchoum', maillot: 'atchoum' },
+    miss: ['atchoum', 'oups', 'atchoum'],
+    bad: { sandales: 'atchoum', maillot: 'atchoum', short: 'atchoum', teeshirt: 'atchoum' },
     win: 'cerf-volant',
   },
   froid: { // grand froid sans neige : sol givré, flaque gelée
     seasons: ['automne', 'hiver'], temp: 'froid',
-    need: [['manteau'], ['bonnet'], ['moufles'], ['pantalon', 'pantalon-ski']],
-    miss: ['grelotte', 'grelotte', 'grelotte', 'grelotte'],
-    bad: { sandales: 'grelotte', short: 'grelotte', maillot: 'grelotte', chaussons: 'grelotte' },
+    base: ['pull', 'pantalon', 'baskets'],
+    need: [['manteau'], ['bonnet'], ['moufles'], ['pantalon', 'pantalon-ski'], ['pull'], ['baskets', 'apres-ski', 'bottes-pluie']],
+    miss: ['grelotte', 'grelotte', 'grelotte', 'oups', 'grelotte', 'grelotte'],
+    bad: { sandales: 'grelotte', short: 'grelotte', maillot: 'grelotte', chaussons: 'grelotte', teeshirt: 'grelotte' },
     win: 'glissade',
   },
   /* temps mélangés : niveau 3 seulement */
   'pluie-froide': {
     look: 'pluie', temp: 'froid', levels: [3],
     seasons: ['automne', 'hiver'],
-    need: [['cire'], ['bonnet'], ['bottes-pluie'], ['pantalon-pluie', 'pantalon']],
-    miss: ['trempe', 'grelotte', 'splotch', 'grelotte'],
-    bad: { sandales: 'splotch', baskets: 'splotch' },
+    need: [['cire'], ['bonnet'], ['bottes-pluie'], ['pantalon-pluie', 'pantalon'], ['pull']],
+    miss: ['trempe', 'grelotte', 'splotch', 'oups', 'grelotte'],
+    bad: { sandales: 'splotch', baskets: 'splotch', short: 'grelotte', teeshirt: 'grelotte' },
     win: 'flaques',
   },
   'soleil-hiver': {
     look: 'soleil', temp: 'froid', levels: [3],
     seasons: ['hiver'],
-    need: [['lunettes'], ['manteau'], ['pantalon', 'pantalon-ski']],
-    miss: ['ebloui', 'grelotte', 'grelotte'],
-    bad: { sandales: 'grelotte', short: 'grelotte' },
+    need: [['lunettes'], ['manteau'], ['pantalon', 'pantalon-ski'], ['pull'], ['apres-ski', 'baskets'], ['bonnet']],
+    miss: ['ebloui', 'grelotte', 'oups', 'grelotte', 'grelotte', 'grelotte'],
+    bad: { sandales: 'grelotte', short: 'grelotte', teeshirt: 'grelotte' },
     win: 'bonhomme',
   },
 };
@@ -153,8 +163,8 @@ const BONUS = [
 /* --- Niveaux : nombre de vêtements dans l'armoire (indispensables + intrus). --- */
 const LEVELS = {
   1: { wardrobe: 4 },
-  2: { wardrobe: 8, traps: 2 },
-  3: { wardrobe: 10, traps: 3, order: true, socks: true }, // ordre réaliste, chaussettes dans les chaussures fermées
+  2: { wardrobe: 10, traps: 2 },
+  3: { wardrobe: 12, traps: 3, order: true, socks: true }, // ordre réaliste, chaussettes dans les chaussures fermées
 };
 
 /* --- Réglages du jeu --- */

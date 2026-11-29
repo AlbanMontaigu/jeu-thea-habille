@@ -260,20 +260,51 @@ const FACES = {
     <path d="M106 105 L122 105 M138 105 L154 105" stroke="${A.eyes}" stroke-width="3" stroke-linecap="round"/>
     <ellipse cx="130" cy="130" rx="8" ry="7" fill="#b04a5a"/><path d="M124 133 Q130 148 136 133 Z" fill="#ff8fa3" stroke="#e8709f" stroke-width="1.5"/>
     <path class="sweat" d="M90 78 Q84 90 90 94 Q96 90 90 78Z M170 80 Q164 92 170 96 Q176 92 170 80Z M118 62 Q113 72 118 75 Q123 72 118 62Z" fill="#9fdcff" stroke="#5bb6ec" stroke-width="1.5"/>`,
+  gene: `<ellipse cx="102" cy="120" rx="12" ry="8" fill="#ff4d6d" opacity=".75"/><ellipse cx="158" cy="120" rx="12" ry="8" fill="#ff4d6d" opacity=".75"/>
+    <circle cx="114" cy="105" r="8" fill="#fff" stroke="${A.eyes}" stroke-width="2"/><circle cx="146" cy="105" r="8" fill="#fff" stroke="${A.eyes}" stroke-width="2"/>
+    <circle cx="114" cy="107" r="4.5" fill="${A.eyes}"/><circle cx="146" cy="107" r="4.5" fill="${A.eyes}"/>
+    <path d="M106 93 Q114 88 122 93 M138 93 Q146 88 154 93" stroke="${A.hairShade}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="130" cy="130" rx="5" ry="6" fill="#b04a5a"/>`,
   perplexe: `<g class="pupils">${eye(114, 107)}${eye(146, 105)}</g><path d="M138 92 Q146 84 154 92" stroke="${A.hairShade}" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M120 129 Q128 127 140 131" ${MOUTH}/>
     <path class="huh" d="M196 40 Q196 26 208 26 Q220 26 220 38 Q220 46 210 50 L210 58 M210 66 L210 68" stroke="#8e6bff" stroke-width="6" fill="none" stroke-linecap="round"/>`,
 };
+
+/* ---------- RELIEF (même principe que la cuisine) ----------
+   Un peu de volume sur des dessins qui restent simples : chaque forme pleine reçoit un dégradé radial (lumière en haut
+   à gauche, ombre en bas à droite). Restent plats : ce qui a un attribut opacity (joues, reflets), les blancs sans contour
+   (reflets des yeux), les couleurs rgba. Ids uniques : un dégradé défini dans un SVG ne sert pas dans un autre. */
+const hex2rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const rgb2hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const shade = (c, k) => rgb2hex(hex2rgb(c).map(v => (k > 0 ? v + (255 - v) * k : v * (1 + k))));
+const lum = c => { const [r, g, b] = hex2rgb(c); return (.2126 * r + .7152 * g + .0722 * b) / 255; };
+let reliefId = 0;
+function relief(inner) {
+  const grads = {}; let defs = '';
+  const grad = c => {
+    if (grads[c]) return grads[c];
+    const id = 'rl' + (++reliefId), soft = lum(c) > .85 ? .5 : 1; // les blancs : une ombre légère, pas du gris
+    defs += `<radialGradient id="${id}" cx=".4" cy=".32" r=".78" fx=".32" fy=".22"><stop offset="0" stop-color="${shade(c, .35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -.22 * soft)}"/></radialGradient>`;
+    return (grads[c] = id);
+  };
+  const out = inner.replace(/<(path|circle|ellipse|rect)\b([^>]*?)(\/?)>/g, (m, tag, attrs, close) => {
+    if (/\bopacity=/.test(attrs)) return m;
+    const outlined = /\bstroke="#/.test(attrs);
+    const a = attrs.replace(/\bfill="(#[0-9a-fA-F]{6})"/, (f, c) => (!outlined && lum(c) > .9 ? f : `fill="url(#${grad(c.toLowerCase())})"`));
+    return `<${tag}${a}${close}>`;
+  });
+  return defs ? `<defs>${defs}</defs>${out}` : out;
+}
 
 /* ---------- Le personnage complet : calques dans l'ordre de dessin ---------- */
 function characterSVG() {
   const couette = `<g class="couette"><path d="M84 92 Q50 82 46 112 Q44 142 62 156 Q58 130 70 120 Q84 108 86 98 Z" fill="${A.hair}" stroke="${A.hairShade}" stroke-width="2"/>
     <path d="M70 100 Q56 112 58 138" stroke="${A.hairShade}" stroke-width="2" fill="none"/><circle cx="84" cy="94" r="6" fill="${A.hairTie}"/></g>`;
   const layer = z => `<g class="zone" data-zone="${z}">${Object.keys(CLOTHES).filter(id => CLOTHES[id].zone === z && WEAR[id])
-    .map(id => `<g class="wear" data-id="${id}" style="display:none">${WEAR[SKINS[id]] || WEAR[id]}</g>`).join('')}</g>`;
+    .map(id => `<g class="wear" data-id="${id}"${SKINS[id] ? ` data-skin="${SKINS[id]}"` : ''} style="display:none">${WEAR[SKINS[id]] || WEAR[id]}</g>`).join('')}</g>`;
   const byLayer = Object.keys(ZONES).sort((a, b) => ZONES[a].layer - ZONES[b].layer);
   const L = (...zs) => zs.filter(z => byLayer.includes(z)).map(layer).join('');
-  return `<svg viewBox="0 -12 260 372" preserveAspectRatio="xMidYMax meet">
+  const inner = `
   <ellipse class="shadow" cx="130" cy="336" rx="56" ry="9" fill="rgba(0,0,0,.12)"/>
   <g class="body">
     <g class="couettes"><g class="couette-g">${couette}</g><g class="couette-d" transform="translate(260 0) scale(-1 1)">${couette}</g></g>
@@ -317,7 +348,8 @@ function characterSVG() {
     <g class="fan" style="visibility:hidden;opacity:0"><path d="M60 150 L44 114 A38 38 0 0 1 84 112 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="M60 150 L52 113 M60 150 L64 111 M60 150 L75 111" stroke="#e0a800" stroke-width="2"/><rect x="57" y="148" width="6" height="16" rx="3" fill="#8a5a3b"/></g>
   </g>
-</svg>`;
+`;
+  return `<svg viewBox="0 -12 260 372" preserveAspectRatio="xMidYMax meet">${relief(inner)}</svg>`;
 }
 
 /* ---------- Dehors : ciel, sol, arbre de saison, temps qui tombe (viewBox 0 0 300 300, rogné) ---------- */
@@ -426,4 +458,4 @@ function thermoSVG(hot) {
 const STAR = c => `<svg viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38Z" fill="${c}" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`;
 /* accessoires bonus gagnés : SKINS[id] = 'id@skin' (rempli par game.js) */
 const SKINS = {};
-const art = id => `<svg viewBox="0 0 100 100">${ICON[SKINS[id]] || ICON[id] || ''}</svg>`;
+const art = id => `<svg viewBox="0 0 100 100">${relief(ICON[SKINS[id]] || ICON[id] || '')}</svg>`;

@@ -121,6 +121,7 @@ const game = {
   stars: 0,
   lastScene: null,   // dernière scène jouée (lue par les tests)
   lastSlip: null,    // dernier vêtement qui a glissé (ordre réaliste, lu par les tests)
+  fixed: new Set(),  // niveau 1 : la tenue de base, déjà sur lui (on ne l'enlève pas)
 };
 
 const W = () => WEATHERS[game.weather];
@@ -146,10 +147,12 @@ function pickWeather() {
 
 /* armoire : les indispensables (toutes leurs variantes) + des intrus, mélangés */
 function wardrobeFor() {
-  const need = needs().flat().filter(id => CLOTHES[id]);
-  const traps = shuffle(Object.keys(CLOTHES).filter(id => !need.includes(id) && (CLOTHES[id].trapFor || []).some(t => t === game.weather || t === look())))
+  const busy = new Set([...game.fixed].map(id => CLOTHES[id].zone)); // zones déjà habillées par la tenue de base (niveau 1)
+  const free = id => !game.fixed.has(id) && !busy.has(CLOTHES[id].zone);
+  const need = needs().flat().filter(id => CLOTHES[id] && free(id));
+  const traps = shuffle(Object.keys(CLOTHES).filter(id => free(id) && !need.includes(id) && (CLOTHES[id].trapFor || []).some(t => t === game.weather || t === look())))
     .slice(0, LEVELS[game.level].traps || 0); // les pièges de ce temps, exprès (niveaux 2 et 3)
-  const others = shuffle(Object.keys(CLOTHES).filter(id => !need.includes(id) && !traps.includes(id)));
+  const others = shuffle(Object.keys(CLOTHES).filter(id => free(id) && !need.includes(id) && !traps.includes(id)));
   return shuffle([...need, ...traps, ...others].slice(0, Math.max(need.length, LEVELS[game.level].wardrobe)));
 }
 
@@ -164,8 +167,13 @@ persoEl.innerHTML = characterSVG(); // un accessoire bonus vient d'être gagné
   $$('.tube').forEach(n => n.remove());
   game.weather = pickWeather(); game.last = game.weather; game.round++;
   game.season = pick(WEATHERS[game.weather].seasons);
-  game.worn = {}; game.phase = 'habille'; game.lastScene = null; game.lastSlip = null;
+  game.worn = {}; game.phase = 'habille'; game.lastScene = null; game.lastSlip = null; game.fixed = new Set();
   $$('.wear', persoEl).forEach(g => { g.style.display = 'none'; });
+  // niveau 1 : déjà habillé d'une tenue de base adaptée (jamais en sous-vêtements), on ne cherche que l'indispensable du temps
+  if (game.level === 1) (W().base || []).filter(id => CLOTHES[id]).forEach(id => {
+    game.worn[CLOTHES[id].zone] = id; game.fixed.add(id);
+    wearEls(id).forEach(n => { n.style.display = ''; });
+  });
   drawWindow();
   buildWardrobe();
   setFace(idleFace(), true);
@@ -184,7 +192,7 @@ function drawWindow() {
 
 function buildWardrobe(ids = wardrobeFor()) {
   const portrait = innerHeight > innerWidth;
-  const cols = portrait ? Math.min(ids.length, 5) : 2;
+  const cols = portrait ? (ids.length > 10 ? 4 : Math.min(ids.length, 5)) : 2;
   armoireEl.style.setProperty('--cols', cols);
   armoireEl.style.setProperty('--rows', Math.ceil(ids.length / cols));
   armoireEl.replaceChildren(...ids.map(id => {
@@ -244,7 +252,7 @@ function saveStars() { try { localStorage.setItem('habille.etoiles', game.stars)
 function drawStars() {
   const big = Math.floor(game.stars / 5), small = game.stars % 5;
   etoilesEl.replaceChildren(
-    ...Array.from({ length: Math.min(big, 6) }, () => el('span', 'gros', STAR('#ffb703'))),
+    ...Array.from({ length: Math.min(big, 4) }, () => el('span', 'gros', STAR('#ffb703'))), // 4 grosses au plus : la bande reste dans l'écran
     ...Array.from({ length: small }, () => el('span', '', STAR('#ffd23f'))));
 }
 function addStar(from) {
@@ -266,7 +274,7 @@ function applySkins() {
 /* un nouvel accessoire : il apparaît en grand au milieu, tourne, scintille */
 function showGift(b) {
   game.lastGift = b.id;
-  const g = el('div', 'flyer cadeau', `<svg viewBox="0 0 100 100">${ICON[`${b.id}@${b.skin}`]}</svg>`); fx.appendChild(g);
+  const g = el('div', 'flyer cadeau', `<svg viewBox="0 0 100 100">${relief(ICON[`${b.id}@${b.skin}`])}</svg>`); fx.appendChild(g);
   g.style.width = g.style.height = '34vmin';
   sound('ding');
   Scope.run(() => gsap.timeline({ onComplete: () => g.remove() })

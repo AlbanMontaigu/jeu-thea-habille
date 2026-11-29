@@ -8,13 +8,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none;
    sur le mur, leur bas sur la ligne du plancher ; le personnage et l'armoire sont devant, sur le plancher. */
 :root { --floor: 20vh; }
 @media (orientation: portrait) { :root { --floor: 12vh; } }
-body { display: grid; grid-template-rows: 12vmin 1fr; background: #fdf0dc;
+body { display: grid; grid-template-rows: 12vmin minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: #fdf0dc;
   background-image: linear-gradient(to top, #e9c9a0 0 var(--floor), #c99a6a var(--floor) calc(var(--floor) + 1.2vmin), #fdf0dc calc(var(--floor) + 1.2vmin));
   font-family: system-ui, "Noto Color Emoji", "Apple Color Emoji", sans-serif; }
 .hidden { display: none !important; }
 
 /* ---------- Bande du haut ---------- */
-.bar { position: relative; display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 2.5vmin; --tk-size: 9vmin;
+/* la bande ne doit JAMAIS élargir la page : au bout d'une trentaine d'étoiles, en portrait, elle dépassait l'écran
+   et poussait toute la chambre (porte comprise) hors de l'écran (29/11). */
+.bar { position: relative; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 2.5vmin; --tk-size: 9vmin;
   background: rgba(255, 255, 255, .55); box-shadow: 0 .4vmin 0 rgba(0, 0, 0, .05); }
 .bar .kit { display: flex; align-items: center; gap: 2vmin; }
 .bar .tk-build { position: absolute; left: 50%; bottom: .3vmin; transform: translateX(-50%); margin: 0; }
@@ -23,18 +25,24 @@ body { display: grid; grid-template-rows: 12vmin 1fr; background: #fdf0dc;
   border: none; border-radius: 4vmin; background: rgba(255, 255, 255, .7); box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .12); cursor: pointer; opacity: .6; }
 .niveau span { width: 2vmin; height: 2vmin; border-radius: 50%; background: #8e6bff; }
 .niveau.on { opacity: 1; background: #fff; box-shadow: 0 0 0 .5vmin #8e6bff, 0 .5vmin 0 rgba(0, 0, 0, .12); }
-.etoiles { margin-left: auto; display: flex; align-items: center; gap: .5vmin; height: 7vmin; }
-.etoiles svg { width: 5.5vmin; height: 5.5vmin; filter: drop-shadow(0 .3vmin 0 rgba(0, 0, 0, .12)); }
-.etoiles .gros svg { width: 7vmin; height: 7vmin; }
+.etoiles { margin-left: auto; min-width: 0; max-width: 26vmin; height: 10vmin; overflow: hidden; display: flex; flex-wrap: wrap;
+  align-content: center; justify-content: flex-end; gap: .3vmin .4vmin; }
+.etoiles span { display: block; line-height: 0; }
+.etoiles svg { width: 4.4vmin; height: 4.4vmin; filter: drop-shadow(0 .3vmin 0 rgba(0, 0, 0, .12)); }
+.etoiles .gros svg { width: 4.8vmin; height: 4.8vmin; }
 
 /* ---------- La chambre ---------- */
-.room { position: relative; display: grid; gap: 2.5vmin; padding: 2.5vmin; min-height: 0; }
+/* Pistes en minmax(0, …fr) et min-width: 0 partout : une piste « fr » ne descend jamais sous le contenu minimal de ses
+   éléments. Une icône SVG carrée prend pour largeur minimale la hauteur de sa case : en portrait, 5 colonnes de cases
+   hautes élargissaient la grille au-delà de l'écran et poussaient la porte dehors (29/11, porte injoignable). */
+.room { position: relative; display: grid; gap: 2.5vmin; padding: 2.5vmin; min-height: 0; min-width: 0; }
+.room > * { min-width: 0; }
 @media (orientation: landscape) {
   .fenetre { margin-bottom: calc(var(--floor) + 3vmin); } /* fenêtre sur le mur, au-dessus de la plinthe */
-  .room { grid-template-columns: 30fr 32fr 12fr 26fr; grid-template-rows: 1fr; grid-template-areas: "win char door ward"; }
+  .room { grid-template-columns: minmax(0, 30fr) minmax(0, 32fr) minmax(0, 12fr) minmax(0, 26fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "win char door ward"; }
 }
 @media (orientation: portrait) {
-  .room { grid-template-columns: 55fr 22fr 23fr; grid-template-rows: 58fr 42fr; grid-template-areas: "win char char" "ward ward door"; }
+  .room { grid-template-columns: minmax(0, 55fr) minmax(0, 22fr) minmax(0, 23fr); grid-template-rows: minmax(0, 58fr) minmax(0, 42fr); grid-template-areas: "win char char" "ward ward door"; }
 }
 body[data-phase="dehors"] .room { visibility: hidden; }
 
@@ -64,12 +72,12 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .porte svg { width: 100%; height: 100%; display: block; }
 
 /* L'armoire : une case par vêtement (colonnes / rangées posées par game.js) */
-.armoire { grid-area: ward; display: grid; gap: 1.6vmin; padding: 2vmin; min-height: 0; border-radius: 2.4vmin;
-  grid-template-columns: repeat(var(--cols, 2), 1fr); grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr));
+.armoire { grid-area: ward; display: grid; gap: 1.2vmin; padding: 1.5vmin; min-height: 0; border-radius: 2.4vmin;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr));
   background: #c98b55; box-shadow: inset 0 0 0 1vmin #b5743f, 0 1vmin 0 rgba(0, 0, 0, .1); }
 .habit { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0;
   padding: 1vmin; border-radius: 2vmin; background: #fff8ee; box-shadow: 0 .6vmin 0 rgba(0, 0, 0, .12); cursor: pointer; }
-.habit svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.habit svg { width: 100%; height: 100%; min-width: 0; display: block; pointer-events: none; }
 .habit.sur-lui { background: rgba(255, 248, 238, .35); box-shadow: inset 0 0 0 .5vmin rgba(255, 255, 255, .7); }
 .habit.sur-lui svg { opacity: .25; }
 .habit.aide { animation: glow 1.1s ease-in-out infinite alternate; }
@@ -96,6 +104,17 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .bulle { position: absolute; left: 0; top: 0; width: 5vmin; height: 5vmin; border-radius: 50%;
   border: .4vmin solid rgba(255, 255, 255, .9); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .9) 0 12%, rgba(190, 230, 255, .25) 13%); }
 .vague { position: absolute; left: 0; top: 0; width: 4vmin; height: 8vmin; }
+.pensee { position: absolute; display: flex; align-items: center; gap: 1.5vmin; padding: 1.8vmin 2.4vmin; border-radius: 6vmin;
+  background: #fff; box-shadow: 0 .8vmin 0 rgba(0, 0, 0, .12); }
+.pensee::before, .pensee::after { content: ""; position: absolute; border-radius: 50%; background: #fff; }
+.pensee::before { width: 3vmin; height: 3vmin; left: -2.4vmin; bottom: .4vmin; }
+.pensee::after { width: 1.6vmin; height: 1.6vmin; left: -4.6vmin; bottom: -1vmin; }
+.pensee .emo { font-size: 11vmin; line-height: 1; display: block; }
+.pensee .besoin { width: 13vmin; height: 13vmin; display: block; }
+.pensee .besoin svg { width: 100%; height: 100%; display: block; }
+.douleur { position: absolute; left: 0; top: 0; width: 14vmin; height: 14vmin; border-radius: 50%; border: 1vmin solid #ff8c1a; pointer-events: none; }
+.caillou { position: absolute; width: 4vmin; height: 2.4vmin; border-radius: 50% 50% 40% 40%; background: #9aa0a6; box-shadow: inset -.6vmin -.4vmin 0 #6b7075; }
+.coeur { position: absolute; left: 0; top: 0; font-size: 7vmin; line-height: 1; }
 .puff { position: absolute; left: 0; top: 0; width: 3vmin; height: 3vmin; border-radius: 50%; background: rgba(255, 255, 255, .9); }
 
 /* ---------- Décor qui bouge tout seul ---------- */

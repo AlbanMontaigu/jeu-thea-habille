@@ -53,13 +53,22 @@ const server = http.createServer((req, res) => {
       if (extra.length) buildWardrobe([...new Set([...needs().flat().filter(id => CLOTHES[id]), ...extra])]);
       return { zone: Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, v.zone])), need: needs().map(g => g.filter(id => CLOTHES[id])), miss: needs().map((g, i) => missGag(i)), win: WEATHERS[wid].win,
         bad: { ...Object.fromEntries(Object.entries(CLOTHES).filter(([k, v]) => v.alwaysBad).map(([k, v]) => [k, v.alwaysBad])), ...WEATHERS[wid].bad },
-        traps: Object.keys(CLOTHES).filter(id => (CLOTHES[id].trapFor || []).includes(wid)) };
+        traps: Object.keys(CLOTHES).filter(id => (CLOTHES[id].trapFor || []).includes(wid)),
+        fixedZones: [...game.fixed].map(id => CLOTHES[id].zone) };
     }, [wid, lvl, extra]);
     // on habille dans l'ordre réaliste (chaussettes, bas, chaussures, haut, manteau…) : au niveau 3, l'inverse glisse
     const LAYER = await page.evaluate(() => Object.fromEntries(Object.entries(CLOTHES).map(([k, v]) => [k, ZONES[v.zone].layer])));
     const dress = async ids => { for (const id of [...ids].sort((a, b) => LAYER[a] - LAYER[b])) { await tap(`.habit[data-id="${id}"]`); await settle(); } };
     const undress = async () => { await page.evaluate(() => Object.values(game.worn).forEach(takeOff)); await page.waitForTimeout(150); };
-    const goDoor = async () => { const r = (await S()).round; await tap('#porte'); return { ok: await waitBack(r), r }; };
+    // la porte : on attend que la sortie COMMENCE (phase « dehors »), puis qu'elle finisse. Sans la 1re attente, une porte qui ne
+    // répond pas passait pour une sortie déjà finie et décalait toute la suite (22 échecs en cascade le 29/11 : la porte avait été
+    // poussée hors de l'écran par la grille, cf. minmax(0, …) dans style.css).
+    const goDoor = async () => {
+      const r = (await S()).round;
+      await tap('#porte');
+      const started = await page.waitForFunction(() => game.phase === 'dehors', null, { timeout: 3000 }).then(() => true).catch(() => false);
+      return { ok: started && await waitBack(r), r };
+    };
 
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
     const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
@@ -69,6 +78,17 @@ const server = http.createServer((req, res) => {
       for (const lvl of levels) {
         if (ONLY_LVL.length && !ONLY_LVL.includes(lvl)) continue;
         const tag = `${wid} niveau ${lvl}`;
+        // 0. niveau 1 : la tenue de base est sur lui et reste (taper dessus ne l'enlève pas)
+        if (lvl === 1) {
+          const b = await page.evaluate(w => { game.level = 1; game.forced = w; game.round = 0; startRound();
+            return { base: (WEATHERS[w].base || []).filter(id => CLOTHES[id]), worn: Object.values(game.worn) }; }, wid);
+          if (b.base.some(id => !b.worn.includes(id))) fail(`${tag} : tenue de base ${JSON.stringify(b.base)} pas sur lui ${JSON.stringify(b.worn)}`);
+          await page.waitForTimeout(150);
+          for (const id of b.base) { const p = await page.evaluate(id => zonePoint(CLOTHES[id].zone), id); await tapAt(p.x, p.y); }
+          await page.waitForTimeout(200);
+          const after = (await S()).worn;
+          if (b.base.some(id => !after.includes(id))) fail(`${tag} : la tenue de base s'enlève ${JSON.stringify(after)}`);
+        }
         // 1. tenue complète → réussite
         let info = await start(wid, lvl);
         if (info.need.some(g => !g.length)) { fail(`${tag} : un indispensable n'existe pas dans CLOTHES`); continue; }
@@ -99,11 +119,11 @@ const server = http.createServer((req, res) => {
         }
         // 3. contresens graves
         for (const [badId, gag] of Object.entries(info.bad)) {
+          if (info.fixedZones.includes(info.zone[badId])) continue; // niveau 1 : cette zone porte la tenue de base
           info = await start(wid, lvl, [badId]);
           await dress([...info.need.map(g => g[0]).filter(id => info.zone[id] !== info.zone[badId]), badId]);
           r = await goDoor(); s = await S(); played++;
-          const blocked = info.need.findIndex(g => g.every(id => info.zone[id] === info.zone[badId]));
-          const want = blocked >= 0 ? info.miss[blocked] : gag; // le contresens prend la place d'un indispensable : c'est lui qui manque
+          const want = gag; // contresens à la place d'un indispensable ou en plus : toujours SA conséquence
           if (!r.ok || s.scene !== want) fail(`${tag} avec ${badId} : scène ${s.scene}, attendu ${want}`);
           else if (s.worn.includes(badId)) fail(`${tag} avec ${badId} : il le porte encore après être rentré`);
           if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
@@ -111,11 +131,12 @@ const server = http.createServer((req, res) => {
         // 3 bis. vêtements pièges : mis à la place du bon, c'est la conséquence du bon qui manque, et le bon brille
         for (const trap of info.traps) {
           const gi = info.need.findIndex(g => g.every(id => info.zone[id] === info.zone[trap]));
-          if (gi < 0) continue; // à ce niveau, rien d'indispensable dans sa zone
+          if (gi < 0 || info.miss[gi] === 'oups' || info.fixedZones.includes(info.zone[trap])) continue; // rien à piéger ici
           info = await start(wid, lvl, [trap]);
           await dress([...info.need.filter((g, k) => k !== gi).map(g => g[0]), trap]);
           r = await goDoor(); s = await S(); played++;
-          if (!r.ok || s.scene !== info.miss[gi]) fail(`${tag} piège ${trap} : scène ${s.scene}, attendu ${info.miss[gi]}`);
+          const wantT = info.bad[trap] || info.miss[gi]; // un piège qui est aussi un contresens ici donne sa conséquence
+          if (!r.ok || s.scene !== wantT) fail(`${tag} piège ${trap} : scène ${s.scene}, attendu ${wantT}`);
           else if (!info.need[gi].some(id => s.aide.includes(id))) fail(`${tag} piège ${trap} : ${info.need[gi].join('/')} ne brille pas`);
           if (s.faux) fail(`${tag} : un élément « faux » est affiché`);
         }
@@ -162,7 +183,7 @@ const server = http.createServer((req, res) => {
           await page.evaluate(() => { game.stars = 4; applySkins(); addStar({ x: 100, y: 100 }); });
           await page.waitForTimeout(250);
           const g = await page.evaluate(() => { const had = game.lastGift === BONUS.find(x => x.stars === 5).id; startRound(); const b = BONUS.find(x => x.stars === 5);
-            return { had, skin: SKINS[b.id], drawn: $(`.wear[data-id="${b.id}"]`).innerHTML === (WEAR[`${b.id}@${b.skin}`] || '').trim() || $(`.wear[data-id="${b.id}"]`).innerHTML.includes('#ff5c5c') }; });
+            return { had, skin: SKINS[b.id], drawn: $(`.wear[data-id="${b.id}"]`).dataset.skin === `${b.id}@${b.skin}` }; });
           if (!g.had || !g.skin || !g.drawn) fail(`cadeau 5 étoiles : ${JSON.stringify(g)}`);
           await page.evaluate(() => { game.stars = 0; saveStars(); applySkins(); persoEl.innerHTML = characterSVG(); });
         }

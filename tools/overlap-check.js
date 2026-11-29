@@ -50,7 +50,7 @@ const PAGE_HELPERS = () => {
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) fixed.push(box(n, s, s === '.tk-build' || s === '#etoiles' ? 0 : .8 * vmin)); }));
     // éléments de jeu : dans la chambre, ou dehors pendant une sortie
-    const GAME = ['#fenetre', '#perso-place', '#porte', '#armoire', '.habit', '#dehors', '.dehors-perso'];
+    const GAME = ['#fenetre', '#perso-place', '#porte', '#armoire', '.habit', '#dehors', '.pensee'];
     const items = [];
     GAME.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) items.push(box(n, label(n))); }));
     const inter = (a, b, tol = 1) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > tol && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > tol;
@@ -68,6 +68,10 @@ const PAGE_HELPERS = () => {
     if (vis(body) && host.id === 'perso-place') { const b = body.getBoundingClientRect(), h = host.getBoundingClientRect();
       const d = Math.max(h.left - b.left, b.right - h.right, h.top - b.top, b.bottom - h.bottom);
       if (d > 2) issues.push(`le dessin du personnage déborde de sa case (${(d / vmin).toFixed(1)} vmin)`); }
+    // la bulle de pensée ne touche jamais le dessin du personnage
+    const bulle = document.querySelector('.pensee');
+    if (vis(bulle) && vis(body)) { const a = bulle.getBoundingClientRect(), b = body.getBoundingClientRect();
+      if (inter({ left: a.left, right: a.right, top: a.top, bottom: a.bottom }, { left: b.left, right: b.right, top: b.top, bottom: b.bottom })) issues.push('la bulle de pensée touche le personnage'); }
     items.forEach(it => { if (it.left < -1 || it.top < -1 || it.right > innerWidth + 1 || it.bottom > innerHeight + 1) issues.push(`${it.name} sort de l'écran`); });
     fixed.forEach(f => { if (f.left < -2 || f.right > innerWidth + 2 || f.top < -2 || f.bottom > innerHeight + 2) issues.push(`${f.name} sort de l'écran`); });
     // grandes cibles
@@ -90,7 +94,7 @@ const PAGE_HELPERS = () => {
     await page.goto(base);
     await page.waitForSelector('.tk-upd', { timeout: 4000 }).catch(() => out.push('  ✗ le 🔄 du kit n\'est pas apparu'));
     await page.evaluate(PAGE_HELPERS);
-    await page.evaluate(() => { gsap.globalTimeline.timeScale(5); });
+    await page.evaluate(() => { gsap.globalTimeline.timeScale(5); game.stars = 27; drawStars(); }); // la bande du haut pleine d'étoiles
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
     const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
     const check = async tag => {
@@ -124,6 +128,8 @@ const PAGE_HELPERS = () => {
         await waitPhase('dehors');
         await page.waitForFunction(() => document.body.dataset.phase === 'dehors', null, { timeout: 4000 }).catch(() => {});
         await check(tag + '-dehors');
+        await page.waitForSelector('.pensee', { timeout: 3000 }).catch(() => {});
+        await check(tag + '-bulle');
         await waitPhase('habille');
         await page.waitForTimeout(200);
         await check(tag + '-retour');
