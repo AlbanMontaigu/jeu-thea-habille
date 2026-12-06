@@ -169,7 +169,6 @@ const LEVELS = {
 
 /* --- Réglages du jeu --- */
 const SETTINGS = {
-  helpSoftS: 10,   // l'indispensable qui manque brille doucement
-  helpStrongS: 20, // puis il sautille
+  aideS: 10,       // s sans rien faire → le bouton d'aide 👆 bouge (l'aide ne vient jamais seule)
   outsideS: 2.2,   // durée de la scène dehors avant la conséquence / la fête
 };

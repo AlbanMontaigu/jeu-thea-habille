@@ -8,7 +8,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none;
    sur le mur, leur bas sur la ligne du plancher ; le personnage et l'armoire sont devant, sur le plancher. */
 :root { --floor: 20vh; }
 @media (orientation: portrait) { :root { --floor: 12vh; } }
-body { display: grid; grid-template-rows: 12vmin minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: #fdf0dc;
+body { display: grid; grid-template-rows: 14vmin minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: #fdf0dc;
   background-image: linear-gradient(to top, #e9c9a0 0 var(--floor), #c99a6a var(--floor) calc(var(--floor) + 1.2vmin), #fdf0dc calc(var(--floor) + 1.2vmin));
   font-family: system-ui, "Noto Color Emoji", "Apple Color Emoji", sans-serif; }
 .hidden { display: none !important; }
@@ -19,7 +19,7 @@ body { display: grid; grid-template-rows: 12vmin minmax(0, 1fr); grid-template-c
 .bar { position: relative; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 2.5vmin; --tk-size: 9vmin;
   background: rgba(255, 255, 255, .55); box-shadow: 0 .4vmin 0 rgba(0, 0, 0, .05); }
 .bar .kit { display: flex; align-items: center; gap: 2vmin; }
-.bar .tk-build { position: absolute; left: 50%; bottom: .3vmin; transform: translateX(-50%); margin: 0; }
+.bar .tk-build, .bar .tk-build.tk-build-in { position: absolute; left: 50%; bottom: .3vmin; transform: translateX(-50%); margin: 0; }
 .niveaux { display: flex; gap: 2vmin; margin-left: 2vmin; }
 .niveau { display: flex; align-items: center; justify-content: center; gap: .6vmin; height: 8vmin; min-width: 9vmin; padding: 0 1.4vmin;
   border: none; border-radius: 4vmin; background: rgba(255, 255, 255, .7); box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .12); cursor: pointer; opacity: .6; }
@@ -86,7 +86,7 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 @keyframes glow-door { from { filter: drop-shadow(0 0 1vmin #ffe14d); } to { filter: drop-shadow(0 0 3vmin #ffd23f); } }
 
 /* ---------- Dehors ---------- */
-.dehors { position: fixed; left: 0; right: 0; top: 12vmin; bottom: 0; overflow: hidden; }
+.dehors { position: fixed; left: 0; right: 0; top: 14vmin; bottom: 0; overflow: hidden; }
 .dehors-perso { position: absolute; left: 15%; bottom: 3%; height: 80%; width: 70%; }
 .dehors-perso .perso { inset: 0; }
 .dehors-deco { position: absolute; inset: 0; pointer-events: none; }

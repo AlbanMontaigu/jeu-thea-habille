@@ -2,7 +2,7 @@
 // Pendant le dev : TOUJOURS ciblé (--only, --level, --size). Sans filtre = suite complète, seulement pour un gros changement.
 // Ouvre le jeu dans Chrome sans écran, sur 6 tailles (paysage et portrait, tablette et téléphone), et pour
 // chaque temps : chambre au départ, tout dans l'armoire porté, la scène dehors (conséquence drôle puis réussite),
-// le retour dans la chambre. Vérifie qu'AUCUN bouton du kit (🌈, plein écran, 🔄, numéro de build) ne touche
+// le retour dans la chambre. Vérifie qu'AUCUN bouton du kit (🌈, plein écran, 🔄, aide 👆, numéro de build) ne touche
 // un élément de jeu (fenêtre, personnage, porte, armoire, vêtements), que les éléments de jeu ne se chevauchent
 // pas entre eux, restent dans l'écran, et que vêtements et porte font au moins 12 vmin.
 // Le 🔄 est le vrai : le serveur de test répond un autre numéro de build au kit, qui l'affiche.
@@ -46,7 +46,8 @@ const PAGE_HELPERS = () => {
     const vmin = Math.min(innerWidth, innerHeight) / 100;
     const box = (n, name, grow = 0) => { const b = n.getBoundingClientRect(); return { name, el: n, left: b.left - grow, top: b.top - grow, right: b.right + grow, bottom: b.bottom + grow }; };
     const label = n => n.id ? '#' + n.id : '.' + [...n.classList].join('.') + (n.dataset.id ? `[${n.dataset.id}]` : '');
-    const FIXED = ['.tk-home', '.tk-fs', '.tk-upd', '.tk-build', '#etoiles', '.niveau'];
+    document.querySelectorAll('.tk-help').forEach(e => e.style.animation = 'none');   // dandinement du bouton d'aide : mesurer au repos
+    const FIXED = ['.tk-home', '.tk-fs', '.tk-upd', '.tk-help', '.tk-build', '#etoiles', '.niveau'];
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) fixed.push(box(n, s, s === '.tk-build' || s === '#etoiles' ? 0 : .8 * vmin)); }));
     // éléments de jeu : dans la chambre, ou dehors pendant une sortie
@@ -75,7 +76,7 @@ const PAGE_HELPERS = () => {
     items.forEach(it => { if (it.left < -1 || it.top < -1 || it.right > innerWidth + 1 || it.bottom > innerHeight + 1) issues.push(`${it.name} sort de l'écran`); });
     fixed.forEach(f => { if (f.left < -2 || f.right > innerWidth + 2 || f.top < -2 || f.bottom > innerHeight + 2) issues.push(`${f.name} sort de l'écran`); });
     // grandes cibles
-    document.querySelectorAll('.habit, #porte').forEach(n => { if (!vis(n)) return; const r = n.getBoundingClientRect();
+    document.querySelectorAll('.habit, #porte, .tk-help').forEach(n => { if (!vis(n)) return; const r = n.getBoundingClientRect();
       if (Math.min(r.width, r.height) < 12 * vmin - 1) issues.push(`${label(n)} trop petit (${(Math.min(r.width, r.height) / vmin).toFixed(1)} vmin)`); });
     return [...new Set(issues)];
   };

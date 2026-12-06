@@ -221,7 +221,11 @@ function idleFace() {
 /* il regarde la fenêtre (toujours à sa gauche) */
 function lookAtWindow() { Scope.run(() => gsap.fromTo($$('.pupils', persoEl), { x: 0 }, { x: -3, duration: .4, delay: .3 })); }
 
-/* ====== Aide : l'indispensable qui manque brille (≈ 10 s), puis sautille (≈ 20 s) ====== */
+/* ====== Aide : seulement sur le bouton 👆 (kit, dans la bande du haut) ======
+   L'aide ne vient jamais seule (Alban, 06/12/2026) : SETTINGS.aideS s sans rien faire → seul le bouton bouge.
+   Bouton au bout de la bande (après les étoiles). Une tape dessus → l'indispensable qui manque (ou le contresens à enlever, ou la porte) brille et sautille, jusqu'au prochain geste. */
+const aide = window.TheaKit && TheaKit.help ? TheaKit.help({ into: $('.bar'), idle: SETTINGS.aideS, onAsk: () => showHelp() })
+  : { arm() {}, stop() {} };
 let helpCalls = [], helpTween = null;
 function helpTargets() {
   const worn = wornIds(), w = WEATHERS[game.weather];
@@ -235,15 +239,17 @@ function clearHelp() {
   helpCalls.forEach(c => c.kill()); helpCalls = [];
   if (helpTween) { helpTween.progress(1).kill(); helpTween = null; }
   $$('.aide').forEach(n => n.classList.remove('aide'));
+  aide.stop();
 }
 function armHelp() {
   clearHelp();
-  if (game.phase !== 'habille') return;
-  helpCalls.push(gsap.delayedCall(SETTINGS.helpSoftS, () => helpTargets().forEach(n => n.classList.add('aide'))));
-  helpCalls.push(gsap.delayedCall(SETTINGS.helpStrongS, () => {
-    const t = helpTargets(); t.forEach(n => n.classList.add('aide'));
-    helpTween = gsap.to(t, { y: -vm(1.5), duration: .3, repeat: -1, yoyo: true, repeatDelay: .4, ease: 'power1.out' });
-  }));
+  if (game.phase !== 'habille') return aide.stop();
+  aide.arm();
+}
+function showHelp() {
+  if (game.phase !== 'habille' || helpTween) return;
+  const t = helpTargets(); t.forEach(n => n.classList.add('aide'));
+  helpTween = gsap.to(t, { y: -vm(1.5), duration: .3, repeat: -1, yoyo: true, repeatDelay: .4, ease: 'power1.out' });
 }
 
 /* ====== Étoiles (gardées sur la tablette) ====== */

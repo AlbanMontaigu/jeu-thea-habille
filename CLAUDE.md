@@ -4,7 +4,7 @@ https://habille.montaigu.org — le personnage (Théa en avatar dessiné) attend
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — état (`game`), manches (`startRound`, `pickWeather` filtré par niveau, `needs` + chaussettes au niveau 3, `missGag`, `look` / `temp`, `wardrobeFor`), niveaux (`drawLevels`), accessoires bonus (`applySkins` → `SKINS` lu par art.js, `showGift`), fenêtre, armoire, expressions (`setFace`, `idleFace`), aide (`armHelp`), étoiles, démarrage. Briques GSAP reprises de la cuisine : `Scope`, `later`, `fly`, `drag`, `pop` / `popIn` / `bump`, `sparkle`, `splash`, `party`.
+- `game.js` : **moteur** — état (`game`), manches (`startRound`, `pickWeather` filtré par niveau, `needs` + chaussettes au niveau 3, `missGag`, `look` / `temp`, `wardrobeFor`), niveaux (`drawLevels`), accessoires bonus (`applySkins` → `SKINS` lu par art.js, `showGift`), fenêtre, armoire, expressions (`setFace`, `idleFace`), aide sur le bouton 👆 du kit (`aide`, `armHelp`, `showHelp`, `SETTINGS.aideS`), étoiles, démarrage. Briques GSAP reprises de la cuisine : `Scope`, `later`, `fly`, `drag`, `pop` / `popIn` / `bump`, `sparkle`, `splash`, `party`.
 - `gestures.js` : mettre (`wear` ; au niveau 3, `slip` = « hein ? » si un vêtement `under` est déjà mis), crème solaire (`rubCream` : tube draggable sur la joue, frotter = distance glissée, tape = étale tout seul), enlever (`takeOff`, `tapPerso` = la plus petite zone touchée), réagir (`react`), la porte.
 - `scenes.js` : `verdict()` (indispensable manquant d'abord ; un contresens à sa place = SA conséquence ; zone occupée = pas « oups »), `feel()` (bulle de pensée + cercle sur la partie du corps, cœurs), sortie (`goOut` → `outside` → `comeBack` / `win`), et les scènes : `GAGS` (dehors), `AFTER` (de retour dans la chambre), `WINS`.
 - `content.js` : **contenu** — `AVATAR` (cheveux, peau, yeux), `ZONES`, `CLOTHES` (`under` = ordre réaliste, `socks` = chaussure fermée, `trapFor` = vêtement piège, `alwaysBad`, `gesture`), `WEATHERS` (`need` = toujours un haut, un bas, des chaussures + le temps, `miss`, `bad`, `win`, `seasons`, `base` = tenue déjà portée au niveau 1, `look` = décor, `temp` = froid/chaud, `levels`), `SOCKS_GAG`, `BONUS` (accessoires par paliers d'étoiles), `LEVELS` (`wardrobe`, `traps` = pièges proposés exprès, `order`, `socks` au niveau 3), `SETTINGS`.
@@ -52,7 +52,8 @@ Théa, **3 ans**, sur tablette. Elle ne lit pas.
 - **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
 - **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
 - **Chaque geste a un résultat visible.** Déplacer un objet = le **glisser** à sa place ; une tape seule ne déplace qu'en **mode facile** (bouton pour les parents). Les gestes qui sont des tapes dans la vie (couper, casser l'œuf, appuyer sur un bouton) restent des tapes (Alban, 29/11/2026).
-- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
+- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape.
+- **L'aide ne vient jamais seule** : elle s'affiche seulement quand on tape le bouton d'aide 👆 ; si rien ne se passe (≈ 10 s), seul le bouton d'aide bouge (Alban, 06/12/2026). Bouton commun : `TheaKit.help` (FRAMEWORK § 9).
 
 ### Pile technique → FRAMEWORK § 2, 5, 6
 - **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.

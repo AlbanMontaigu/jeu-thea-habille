@@ -13,7 +13,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 - **La porte** (sur le mur du fond, au ras du plancher) : il sort.
   - Tenue qui ne va pas : une petite scène **drôle** dehors (trempé, goutte au bout du nez…), il rentre tout seul, se remet (il s'ébroue comme un chien), et ce qui manquait **clignote** dans l'armoire. Jamais de croix ni de « non ».
   - Tenue réussie : scène joyeuse (il saute dans les flaques, fait un bonhomme de neige, des bulles, mange une glace, fait voler un cerf-volant, glisse sur la glace), confettis, une étoile, puis un autre temps.
-- Aide : au bout de 10 s sans rien faire, l'indispensable qui manque brille ; à 20 s il sautille.
+- Aide : seulement sur demande, bouton main 👆 au bout de la bande du haut (kit commun). Après 10 s sans rien faire, seul ce bouton bouge ; une tape dessus fait briller et sautiller l'indispensable qui manque (ou le vêtement à enlever, ou la porte), jusqu'au prochain geste.
 - Niveau : 1, 2 ou 3 pastilles dans la bande du haut (gardé sur la tablette). Raccourcis : `#w=pluie` (premier temps imposé), `#n=2` (niveau).
 
 ## Avancement

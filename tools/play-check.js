@@ -7,6 +7,7 @@
 //  - une fois : glisser un vêtement sur lui l'habille, taper le vêtement porté l'enlève ;
 //  - niveau 3, une fois : le manteau avant le pull → le pull glisse (« hein ? »), le manteau brille ; dans l'ordre, ça passe ;
 //  - une fois : la 5e étoile montre le cadeau (bottes à pois) et la manche suivante les dessine ;
+//  - aide, une fois par taille : rien ne brille tout seul, après 10 s seul le bouton 👆 bouge, une tape dessus fait briller ce qui manque ;
 //  - une fois : la crème solaire s'étale en frottant le tube sur le visage, ou d'une tape sur le tube.
 // node tools/play-check.js [--only pluie,neige] [--level 1,2] [--size 1280x800]. Dernière ligne : VERDICT: OK|FAIL.
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -73,6 +74,18 @@ const server = http.createServer((req, res) => {
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
     const levels = await page.evaluate(() => Object.keys(LEVELS).map(Number));
     let gestureDone = false, creamDone = false, orderDone = false, giftDone = false;
+    // aide (une fois par taille) : rien ne brille tout seul ; après 10 s seul le bouton 👆 bouge ; une tape dessus = ce qui manque brille
+    {
+      await start(ids.find(w => !ONLY.length || ONLY.includes(w)), ONLY_LVL[0] || 2);
+      await page.waitForTimeout(1000);   // 10 s à ×20 = 0,5 s
+      const pre = await page.evaluate(() => ({ nudge: !!document.querySelector('.bar .tk-help.tk-nudge'), aide: $$('.aide').length }));
+      if (!pre.nudge) fail('aide : le bouton 👆 ne bouge pas après 10 s');
+      if (pre.aide) fail('aide : quelque chose brille tout seul');
+      await page.click('.bar .tk-help', { force: true }); await page.waitForTimeout(150);
+      const post = await page.evaluate(() => ({ nudge: !!document.querySelector('.bar .tk-help.tk-nudge'), aide: $$('.aide').length }));
+      if (!post.aide) fail('aide : rien ne brille après la tape sur 👆');
+      if (post.nudge) fail('aide : le bouton bouge encore après la tape');
+    }
     for (const wid of ids) {
       if (ONLY.length && !ONLY.includes(wid)) continue;
       for (const lvl of levels) {
