@@ -250,6 +250,12 @@ function showHelp() {
   if (game.phase !== 'habille' || helpTween) return;
   const t = helpTargets(); t.forEach(n => n.classList.add('aide'));
   helpTween = gsap.to(t, { y: -vm(1.5), duration: .3, repeat: -1, yoyo: true, repeatDelay: .4, ease: 'power1.out' });
+  // projecteur + main du kit (Alban, 07/12/2026 : l'aide doit montrer clairement quoi faire)
+  if (!window.TheaKit || !TheaKit.show || !t.length) return;
+  const worn = wornIds(), w = WEATHERS[game.weather];
+  const removing = worn.some(id => w.bad[id] || CLOTHES[id].alwaysBad);
+  if (t[0] === porteEl || removing) TheaKit.show({ on: t, tap: t[0], pad: 1 });   // sortir / enlever : une tape
+  else TheaKit.show({ on: [...t, persoEl], from: t[0], to: persoEl, pad: 1 });   // mettre : glisser sur le personnage
 }
 
 /* ====== Étoiles (gardées sur la tablette) ====== */
