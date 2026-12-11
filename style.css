@@ -80,10 +80,20 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .habit svg { width: 100%; height: 100%; min-width: 0; display: block; pointer-events: none; }
 .habit.sur-lui { background: rgba(255, 248, 238, .35); box-shadow: inset 0 0 0 .5vmin rgba(255, 255, 255, .7); }
 .habit.sur-lui svg { opacity: .25; }
-.habit.aide { animation: glow 1.1s ease-in-out infinite alternate; }
-@keyframes glow { from { box-shadow: 0 0 0 .4vmin #fff6a8, 0 0 2vmin .6vmin #ffe14d; } to { box-shadow: 0 0 0 .8vmin #fff6a8, 0 0 4vmin 1.6vmin #ffd23f; } }
-.porte.aide svg { animation: glow-door 1.1s ease-in-out infinite alternate; }
-@keyframes glow-door { from { filter: drop-shadow(0 0 1vmin #ffe14d); } to { filter: drop-shadow(0 0 3vmin #ffd23f); } }
+/* lueur de l'aide : deux lueurs figées (petite, grande) en fondu d'opacité, au lieu d'un box-shadow flou animé (repeint à chaque image) */
+.habit.aide::before, .habit.aide::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  animation: glow 1.1s ease-in-out infinite alternate; }
+.habit.aide::before { box-shadow: 0 0 0 .4vmin #fff6a8, 0 0 2vmin .6vmin #ffe14d; animation-direction: alternate-reverse; }
+.habit.aide::after { box-shadow: 0 0 0 .8vmin #fff6a8, 0 0 4vmin 1.6vmin #ffd23f; }
+@keyframes glow { from { opacity: 0; } to { opacity: 1; } }
+/* porte : même fondu, la lueur épouse le cadre (rect 4–96 × 4–200, rx 6 du viewBox 100×200, posé en bas au centre comme le SVG)
+   au lieu d'un filter: drop-shadow animé (flou recalculé à chaque image) */
+.porte { position: relative; container-type: size; }
+.porte.aide::before, .porte.aide::after { content: ""; position: absolute; bottom: 0; left: 50%; pointer-events: none;
+  width: calc(min(100cqw, 50cqh) * .92); height: calc(min(100cqh, 200cqw) * .98); translate: -50% 0;
+  border-radius: calc(min(100cqw, 50cqh) * .06); animation: glow 1.1s ease-in-out infinite alternate; }
+.porte.aide::before { box-shadow: 0 0 1vmin #ffe14d; animation-direction: alternate-reverse; }
+.porte.aide::after { box-shadow: 0 0 3vmin #ffd23f; }
 
 /* ---------- Dehors ---------- */
 .dehors { position: fixed; left: 0; right: 0; top: 14vmin; bottom: 0; overflow: hidden; }
@@ -133,6 +143,7 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 /* ---------- Effets ---------- */
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 .flyer, .spark, .drop { position: absolute; left: 0; top: 0; }
+#fx > * { will-change: transform, opacity; } /* particules éphémères : un petit calque chacune, rastérisé une fois (FRAMEWORK § 17) */
 .flyer svg, .spark svg { width: 100%; height: 100%; display: block; }
 .spark { width: 5vmin; height: 5vmin; }
 .drop { width: 2vmin; height: 3vmin; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #7ec8ff; }

@@ -384,6 +384,18 @@ function weatherFx(w, x0 = 0, x1 = 300) {
   }
   return '';
 }
+/* feuille = ellipse 5×3 tournée, rotation dessinée dans le tracé (arcs) : un attribut transform sur un enfant empêche
+   Chrome de composer l'animation du groupe (.leaves-fall) → SVG repeint à chaque image (perf-check, 11/12/2026) */
+function leafPath(x, y, deg, fill) {
+  const a = deg * Math.PI / 180, dx = +(5 * Math.cos(a)).toFixed(3), dy = +(5 * Math.sin(a)).toFixed(3);
+  return `<path d="M${x + dx} ${y + dy} A5 3 ${deg} 1 0 ${x - dx} ${y - dy} A5 3 ${deg} 1 0 ${x + dx} ${y + dy}Z" fill="${fill}"/>`;
+}
+/* couleur d'un aplat c, opacité a, en mix-blend-mode multiply sur lui-même (bande sombre du sol), calculée d'avance :
+   le vrai mix-blend-mode coûtait une passe hors écran par image dès que les rayons du soleil tournent (11/12/2026) */
+function multiplyOver(c, a) {
+  return '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255;
+    return Math.round(255 * v * (1 - a + a * v)).toString(16).padStart(2, '0'); }).join('');
+}
 /* wide : la grande scène dehors (plus large que la fenêtre, pour un écran en paysage) */
 function outsideSVG(w, season, wide = false) {
   const x0 = wide ? -160 : 0, x1 = wide ? 460 : 300;
@@ -400,13 +412,13 @@ function outsideSVG(w, season, wide = false) {
   <circle class="sun" cx="70" cy="64" r="${w === 'chaud' ? 34 : 28}" fill="${w === 'chaud' ? '#ffc21a' : '#ffd23f'}"/>`}
   <g class="clouds">${cloud(30, 60, 1, grey ? '#7d8fa3' : '#fff')}${cloud(170, 40, 1.3, grey ? '#94a5b7' : '#fff')}${grey ? cloud(110, 90, .9, '#6f8196') : ''}</g>
   <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${ground}"/>
-  <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${ground}" opacity=".7" style="mix-blend-mode:multiply"/>
+  <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${multiplyOver(ground, .7)}"/>
   ${w === 'froid' ? `<ellipse cx="70" cy="272" rx="44" ry="9" fill="#d6f0ff" stroke="#fff" stroke-width="2"/><path d="M44 270 L60 274 M78 268 L98 272 M60 278 L74 276" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : ''}
   ${puddles}
   ${w === 'neige' ? `<ellipse cx="60" cy="262" rx="46" ry="12" fill="#fff"/><ellipse cx="170" cy="282" rx="40" ry="9" fill="#fff"/><ellipse cx="${x1 - 50}" cy="250" rx="50" ry="12" fill="#fff"/>` : ''}
   ${treeSVG(season, w === 'frais')}
   ${season === 'automne' ? `<g class="leaves-fall">${[[190, 40], [250, 10], [215, -60], [270, -120], [200, -170], [240, -230]].map(([x, y], i) =>
-    `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" transform="rotate(${i * 50} ${x} ${y})" fill="${i % 2 ? '#e0782e' : '#c94a1f'}"/>`).join('')}</g>` : ''}
+    leafPath(x, y, i * 50, i % 2 ? '#e0782e' : '#c94a1f')).join('')}</g>` : ''}
   ${weatherFx(w, x0, x1)}
 </svg>`;
 }

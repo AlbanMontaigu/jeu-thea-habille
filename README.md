@@ -50,5 +50,6 @@ Dessiné (jamais de photo, jamais le prénom écrit : dépôt public). Réglages
 ```sh
 node tools/play-check.js --only pluie --level 1 2>&1 | tail -20   # parties jouées comme un enfant
 node tools/overlap-check.js 2>&1 | tail -20                       # chevauchements, 6 tailles d'écran
+node ../jeux-thea/tools/perf-check.js . 2>&1 | tail -30          # fluidité sur la tablette (tools/perf-scenario.js)
 ```
 Dernière ligne : `VERDICT: OK` ou `VERDICT: FAIL`. `playwright-core` : `~/thea-jeux/node_modules`.
