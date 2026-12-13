@@ -1,7 +1,7 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main.
    L'appel météo (api.open-meteo.com) n'est JAMAIS mis en cache : il passe tout droit. */
-const VERSION = 'habille-20261214-0024-8d297f';
+const VERSION = 'habille-20261214-0051-a0d9d0';
 const FILES = [
   './', './index.html', './style.css', './content.js', './art.js', './gestures.js', './scenes.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/howler.core.min.js', './vendor/confetti.browser.js',
