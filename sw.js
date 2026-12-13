@@ -1,12 +1,12 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main.
    L'appel météo (api.open-meteo.com) n'est JAMAIS mis en cache : il passe tout droit. */
-const VERSION = 'habille-20261213-2257-be6ac0';
+const VERSION = 'habille-20261214-0024-8d297f';
 const FILES = [
   './', './index.html', './style.css', './content.js', './art.js', './gestures.js', './scenes.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/howler.core.min.js', './vendor/confetti.browser.js',
   './sounds/pop.wav', './sounds/ding.wav', './sounds/splash.wav', './sounds/shake.wav', './sounds/door.wav',
-  './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', e => {
@@ -14,8 +14,9 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
+  // seulement les caches de CE jeu (« <jeu>-<build> ») : tous les jeux partagent l'origine thea.montaigu.org (14/12/2026)
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k.split('-')[0] === VERSION.split('-')[0]).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
