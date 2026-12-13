@@ -328,7 +328,7 @@ document.addEventListener('pointerdown', keepAwake);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
+if (window.TheaKit) TheaKit.dock($('.bar .kit'));
 persoEl.innerHTML = characterSVG();
 porteEl.innerHTML = doorSVG();
 bindGestures();
