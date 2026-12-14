@@ -10,7 +10,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none;
 @media (orientation: portrait) { :root { --floor: 12vh; } }
 /* zones sûres (barres système Android, 14/12/2026) : la bande du haut descend jusqu'au bord (fond sous la barre d'état,
    contenu en dessous), la chambre s'arrête au-dessus de la barre de navigation ; tout vaut 0 hors appli installée */
-body { display: grid; grid-template-rows: calc(15vmin + max(9px, 1.4vmin) + var(--sat, 0px)) minmax(0, 1fr);
+body { display: grid; grid-template-rows: calc(16.5vmin + max(9px, 1.4vmin) + var(--sat, 0px)) minmax(0, 1fr);
   padding: 0 var(--sar, 0px) var(--sab, 0px) var(--sal, 0px); grid-template-columns: minmax(0, 1fr); background: #fdf0dc;
   background-image: linear-gradient(to top, #e9c9a0 0 calc(var(--floor) + var(--sab, 0px)), #c99a6a calc(var(--floor) + var(--sab, 0px)) calc(var(--floor) + var(--sab, 0px) + 1.2vmin), #fdf0dc calc(var(--floor) + var(--sab, 0px) + 1.2vmin));
   font-family: system-ui, "Noto Color Emoji", "Apple Color Emoji", sans-serif; }
@@ -98,7 +98,7 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .porte.aide::after { box-shadow: 0 0 3vmin #ffd23f; }
 
 /* ---------- Dehors ---------- */
-.dehors { position: fixed; left: var(--sal, 0px); right: var(--sar, 0px); top: calc(15vmin + max(9px, 1.4vmin) + var(--sat, 0px)); bottom: var(--sab, 0px); overflow: hidden; }
+.dehors { position: fixed; left: var(--sal, 0px); right: var(--sar, 0px); top: calc(16.5vmin + max(9px, 1.4vmin) + var(--sat, 0px)); bottom: var(--sab, 0px); overflow: hidden; }
 .dehors-perso { position: absolute; left: 15%; bottom: 3%; height: 80%; width: 70%; }
 .dehors-perso .perso { inset: 0; }
 .dehors-deco { position: absolute; inset: 0; pointer-events: none; }
@@ -151,4 +151,4 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .drop { width: 2vmin; height: 3vmin; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #7ec8ff; }
 
 /* date du build (kit) tout en haut à droite de l'écran : la barre commence sous elle */
-.bar { padding-top: calc(.9vmin + max(9px, 1.4vmin) + var(--sat, 0px)); }
+.bar { padding-top: calc(2.4vmin + max(9px, 1.4vmin) + var(--sat, 0px)); }
