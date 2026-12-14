@@ -190,11 +190,17 @@ function drawWindow() {
   th.innerHTML = cold || hot ? thermoSVG(hot) : '';
 }
 
-function buildWardrobe(ids = wardrobeFor()) {
+// grille de l'armoire selon l'orientation : recalculée à chaque resize (vrai ou émis par le kit), sans toucher aux habits
+function wardrobeGrid(n = armoireEl.children.length) {
+  if (!n) return;
   const portrait = innerHeight > innerWidth;
-  const cols = portrait ? (ids.length > 10 ? 4 : Math.min(ids.length, 5)) : 2;
+  const cols = portrait ? (n > 10 ? 4 : Math.min(n, 5)) : 2;
   armoireEl.style.setProperty('--cols', cols);
-  armoireEl.style.setProperty('--rows', Math.ceil(ids.length / cols));
+  armoireEl.style.setProperty('--rows', Math.ceil(n / cols));
+}
+addEventListener('resize', () => wardrobeGrid());
+function buildWardrobe(ids = wardrobeFor()) {
+  wardrobeGrid(ids.length);
   armoireEl.replaceChildren(...ids.map(id => {
     const d = el('div', 'habit', art(id)); d.dataset.id = id;
     Scope.run(() => drag(d, { target: () => persoEl, onDrop: () => toggle(id) }));
