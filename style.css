@@ -101,6 +101,8 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .perso-place { grid-area: char; position: relative; min-height: 0; }
 .perso { position: absolute; inset: 0; }
 .perso svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* fille peinte (perso.js, art/perso.webp + habits.webp) : body.p-perso quand les deux atlas sont chargés ; sinon le dessin */
+body.p-perso .vd, body:not(.p-perso) .vp { display: none; }
 
 /* La porte */
 .porte { grid-area: door; align-self: end; height: 100%; min-height: 0; cursor: pointer; } /* bas = plinthe, posée sur le sol */
@@ -134,7 +136,7 @@ body[data-phase="dehors"] .room { visibility: hidden; }
   padding: .6vmin .8vmin 2.2vmin; border-radius: .6vmin; cursor: pointer;
   background: linear-gradient(to top, #a8683a 0 .6vmin, #c98b55 .6vmin 1.6vmin, transparent 1.6vmin); } /* l'étagère */
 .habit svg { width: 100%; height: 100%; min-width: 0; display: block; pointer-events: none; }
-.habit.sur-lui svg { opacity: .25; }
+.habit.sur-lui > svg { opacity: .25; }
 /* lueur de l'aide : deux lueurs figées (petite, grande) en fondu d'opacité, au lieu d'un box-shadow flou animé (repeint à chaque image) */
 .habit.aide::before, .habit.aide::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   animation: glow 1.1s ease-in-out infinite alternate; }

@@ -296,44 +296,77 @@ function relief(inner) {
   return defs ? `<defs>${defs}</defs>${out}` : out;
 }
 
+/* ---------- La fille peinte (perso.js, tools/peint-perso.py) ----------
+   Chaque calque peint (corps, tête, visage, vêtement porté) est un morceau de l'atlas art/perso.webp posé dans le MÊME
+   viewBox que le dessin : il tombe exactement sur le corps. Peint (.vp) et dessiné (.vd) sont tous deux dans le SVG ;
+   body.p-perso (les deux atlas chargés, game.js) montre le peint, sinon le dessin reste (repli). Un calque peint
+   absent → son dessin reste visible même en mode peint. */
+const PERSO_OK = typeof PERSO !== 'undefined';
+// style en ligne : les règles « .perso svg { width: 100% } » visent aussi ce svg imbriqué (en SVG, px = unités du viewBox)
+const slice = (href, [ax, ay, aw, ah], [W, H], x, y, w, h, cls = 'vp') =>
+  `<svg class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${ax} ${ay} ${aw} ${ah}" preserveAspectRatio="none" style="overflow:hidden;width:${w}px;height:${h}px"><image href="${href}" width="${W}" height="${H}"/></svg>`;
+// calque de la fille = rectangle rempli d'un motif (morceau d'atlas) : sa boîte englobante est celle du calque (un svg imbriqué
+// compterait l'atlas entier dans getBoundingClientRect du personnage → placement dehors et contrôles faussés)
+const pimg = n => { const r = PERSO_OK && PERSO.img[n]; if (!r) return ''; const [ax, ay, aw, ah, x, y, w, h] = r, id = 'pp-' + n.replace(/[^a-z0-9-]/gi, '_');
+  return `<defs><pattern id="${id}" patternUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${ax} ${ay} ${aw} ${ah}" preserveAspectRatio="none"><image href="art/perso.webp" width="${PERSO.atlas[0]}" height="${PERSO.atlas[1]}"/></pattern></defs><rect class="vp" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`; };
+// dessin + calque peint (sans calque peint, le dessin reste) ; back : morceau dessiné derrière la tête, rien en peint
+const peint = (n, drawn, back) => { const p = pimg(n); return p ? `<g class="vd">${drawn}</g>${back ? '' : p}` : drawn; };
+// masques (un seul personnage dans la page : ids fixes). m-corps : ce qu'un vêtement porté cache du corps sans le recouvrir
+// (culotte plus large que le pantalon) ; m-bas : le pantalon rentre dans les bottes hautes. Chaque morceau est un .wear :
+// il s'allume avec son vêtement (wearEls).
+const persoMasks = () => { const ids = Object.keys(CLOTHES), k = id => SKINS[id] || id, sk = id => SKINS[id] ? ` data-skin="${SKINS[id]}"` : '', M = '<rect x="-60" y="-60" width="380" height="480" fill="white"/>';
+  const er = ids.filter(id => PERSO.img['e:' + k(id)]).map(id => `<g class="wear" data-id="${id}"${sk(id)} style="display:none">${pimg('e:' + k(id))}</g>`).join('');
+  const tu = ids.filter(id => PERSO.tuck[k(id)]).map(id => `<rect class="wear" data-id="${id}"${sk(id)} style="display:none" x="-60" y="${PERSO.tuck[k(id)]}" width="380" height="200" fill="black"/>`).join('');
+  const m = (id, c) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="380" height="480">${M}${c}</mask>`;
+  return `<defs>${m('m-corps', er)}${m('m-bas', tu)}</defs>`; };
+// la peau qu'un vêtement découvre (cuisses sous le manteau…) : sur le corps, sous tous les vêtements
+const peau = () => Object.keys(CLOTHES).filter(id => PERSO.img['r:' + (SKINS[id] || id)])
+  .map(id => `<g class="wear" data-id="${id}" style="display:none">${pimg('r:' + (SKINS[id] || id))}</g>`).join('');
+// visage peint : l'expression peinte + les effets dessinés (goutte au nez, glaçon, sueur, « ? ») recalés sur le visage peint
+const FX = /<path class="(nose-drop|icicle|sweat|huh)"[^>]*\/>/g;
+const faceLayer = n => { const p = n === 'neutre' ? '' : pimg('f:' + n), fx = (FACES[n].match(FX) || []).join('');
+  if (!PERSO_OK || (!p && n !== 'neutre')) return FACES[n];
+  return `<g class="vd">${FACES[n]}</g>${p}${fx ? `<g class="vp" transform="matrix(.84 0 0 .84 20.8 8)">${fx}</g>` : ''}`; };
+
 /* ---------- Le personnage complet : calques dans l'ordre de dessin ---------- */
 function characterSVG() {
   const couette = `<g class="couette"><path d="M84 92 Q50 82 46 112 Q44 142 62 156 Q58 130 70 120 Q84 108 86 98 Z" fill="${A.hair}" stroke="${A.hairShade}" stroke-width="2"/>
     <path d="M70 100 Q56 112 58 138" stroke="${A.hairShade}" stroke-width="2" fill="none"/><circle cx="84" cy="94" r="6" fill="${A.hairTie}"/></g>`;
-  const layer = z => `<g class="zone" data-zone="${z}">${Object.keys(CLOTHES).filter(id => CLOTHES[id].zone === z && WEAR[id])
-    .map(id => `<g class="wear" data-id="${id}"${SKINS[id] ? ` data-skin="${SKINS[id]}"` : ''} style="display:none">${WEAR[SKINS[id]] || WEAR[id]}</g>`).join('')}</g>`;
+  const layer = z => `<g class="zone" data-zone="${z}"${PERSO_OK && z === 'bas' ? ' mask="url(#m-bas)"' : ''}>${Object.keys(CLOTHES).filter(id => CLOTHES[id].zone === z && WEAR[id])
+    .map(id => `<g class="wear" data-id="${id}"${SKINS[id] ? ` data-skin="${SKINS[id]}"` : ''} style="display:none">${peint('w:' + (SKINS[id] || id), WEAR[SKINS[id]] || WEAR[id])}</g>`).join('')}</g>`;
   const byLayer = Object.keys(ZONES).sort((a, b) => ZONES[a].layer - ZONES[b].layer);
   const L = (...zs) => zs.filter(z => byLayer.includes(z)).map(layer).join('');
   const inner = `
   <ellipse class="shadow" cx="130" cy="336" rx="56" ry="9" fill="rgba(0,0,0,.12)"/>
-  <g class="body">
+  ${PERSO_OK ? persoMasks() : ''}
+  <g class="body">${PERSO_OK ? `<g mask="url(#m-corps)">${pimg('corps')}</g>${peau()}` : ''}<g class="vd">
     <g class="couettes"><g class="couette-g">${couette}</g><g class="couette-d" transform="translate(260 0) scale(-1 1)">${couette}</g></g>
     <circle cx="130" cy="98" r="48" fill="${A.hair}"/>
     <path d="M119 232 L119 318 M141 232 L141 318" stroke="${A.skin}" stroke-width="20" stroke-linecap="round"/>
-    <ellipse cx="114" cy="326" rx="14" ry="8" ${SK}/><ellipse cx="146" cy="326" rx="14" ry="8" ${SK}/>
+    <ellipse cx="114" cy="326" rx="14" ry="8" ${SK}/><ellipse cx="146" cy="326" rx="14" ry="8" ${SK}/></g>
     ${L('chaussettes')}
-    <path d="M106 226 L154 226 L156 250 Q143 257 132 246 L128 246 Q117 257 104 250 Z" fill="${A.under}" stroke="${A.underTrim}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path class="vd" d="M106 226 L154 226 L156 250 Q143 257 132 246 L128 246 Q117 257 104 250 Z" fill="${A.under}" stroke="${A.underTrim}" stroke-width="2.5" stroke-linejoin="round"/>
     ${L('bas', 'pieds')}
     <g class="wet-feet" style="visibility:hidden;opacity:0" fill="#7ec8ff" stroke="#4aa3e8" stroke-width="1.5">
       <path d="M96 300 Q91 310 96 313 Q101 310 96 300Z M164 300 Q159 310 164 313 Q169 310 164 300Z M130 306 Q126 314 130 317 Q134 314 130 306Z"/>
       <path d="M100 340 Q114 334 128 340 M132 340 Q146 334 160 340" fill="none" stroke-width="3" stroke-linecap="round"/></g>
-    <rect x="121" y="132" width="18" height="24" fill="${A.skin}"/>
+    <g class="vd"><rect x="121" y="132" width="18" height="24" fill="${A.skin}"/>
     <path d="M106 160 L88 224" stroke="${A.skin}" stroke-width="15" stroke-linecap="round"/>
     <path class="arm-d" d="M154 160 L172 224" stroke="${A.skin}" stroke-width="15" stroke-linecap="round"/>
     <path d="M106 152 Q130 146 154 152 L156 232 Q130 238 104 232 Z" fill="${A.under}" stroke="${A.underTrim}" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M114 152 Q130 164 146 152" stroke="${A.underTrim}" stroke-width="2.5" fill="none"/>
+    <path d="M114 152 Q130 164 146 152" stroke="${A.underTrim}" stroke-width="2.5" fill="none"/></g>
     ${L('haut', 'manteau')}
-    <g class="hands"><circle cx="87" cy="228" r="9.5" ${SK}/><circle class="hand-d" cx="173" cy="228" r="9.5" ${SK}/></g>
+    <g class="hands vd"><circle cx="87" cy="228" r="9.5" ${SK}/><circle class="hand-d" cx="173" cy="228" r="9.5" ${SK}/></g>
 
     ${L('cou', 'mains')}
-    ${Object.keys(WEAR_BACK).filter(id => CLOTHES[id]).map(id => `<g class="wear" data-id="${id}" style="display:none">${WEAR_BACK[id]}</g>`).join('')}
-    <g class="head">
+    ${Object.keys(WEAR_BACK).filter(id => CLOTHES[id]).map(id => `<g class="wear" data-id="${id}" style="display:none">${peint('w:' + (SKINS[id] || id), WEAR_BACK[id], true)}</g>`).join('')}
+    <g class="head">${PERSO_OK ? pimg('tete') : ''}<g class="vd">
       <circle cx="130" cy="100" r="44" fill="${A.skin}"/>
       <ellipse cx="104" cy="121" rx="7.5" ry="4.5" fill="${A.cheeks}" opacity=".7"/><ellipse cx="156" cy="121" rx="7.5" ry="4.5" fill="${A.cheeks}" opacity=".7"/>
-      <path d="M126 115 Q130 119 134 115" stroke="${A.skinShade}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      ${Object.keys(FACES).map(n => `<g class="face" data-face="${n}"${n === 'neutre' ? '' : ' style="visibility:hidden;opacity:0"'}>${FACES[n]}</g>`).join('')}
-      <path class="fringe" d="M86 100 Q80 50 130 50 Q180 50 174 100 Q170 74 152 70 Q146 82 130 77 Q114 82 108 70 Q90 74 86 100 Z" fill="${A.hair}" stroke="${A.hairShade}" stroke-width="2"/>
-      <path d="M112 58 Q120 64 118 72 M144 58 Q140 66 146 72" stroke="${A.hairShade}" stroke-width="2" fill="none"/>
+      <path d="M126 115 Q130 119 134 115" stroke="${A.skinShade}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+      ${Object.keys(FACES).map(n => `<g class="face" data-face="${n}"${n === 'neutre' ? '' : ' style="visibility:hidden;opacity:0"'}>${faceLayer(n)}</g>`).join('')}
+      <path class="fringe vd" d="M86 100 Q80 50 130 50 Q180 50 174 100 Q170 74 152 70 Q146 82 130 77 Q114 82 108 70 Q90 74 86 100 Z" fill="${A.hair}" stroke="${A.hairShade}" stroke-width="2"/>
+      <path class="vd" d="M112 58 Q120 64 118 72 M144 58 Q140 66 146 72" stroke="${A.hairShade}" stroke-width="2" fill="none"/>
       <g class="wet" style="visibility:hidden;opacity:0">
         <path d="M92 72 L90 94 M104 64 L102 84 M156 64 L158 84 M168 72 L170 94" stroke="#4aa3e8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
         <path d="M90 96 Q86 104 90 107 Q94 104 90 96Z M170 96 Q166 104 170 107 Q174 104 170 96Z" fill="#7ec8ff"/>
@@ -343,7 +376,7 @@ function characterSVG() {
 <g class="glace" style="visibility:hidden;opacity:0"><path d="M80 222 L94 222 L87 246 Z" fill="#e8b46a" stroke="#b5813c" stroke-width="2" stroke-linejoin="round"/>
       <path d="M82 226 L91 234 M92 226 L84 236" stroke="#b5813c" stroke-width="1.5"/>
       <g class="boule"><circle cx="87" cy="214" r="11" fill="#ff9ec4" stroke="#e8709f" stroke-width="2"/><circle cx="84" cy="210" r="2.5" fill="#fff" opacity=".7"/></g></g>
-    <g class="visor" style="visibility:hidden;opacity:0"><path d="M154 162 Q192 140 176 98" stroke="${A.skin}" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <g class="visor vd" style="visibility:hidden;opacity:0"><path d="M154 162 Q192 140 176 98" stroke="${A.skin}" stroke-width="15" fill="none" stroke-linecap="round"/>
       <ellipse cx="158" cy="90" rx="24" ry="8" transform="rotate(-8 158 90)" ${SK}/></g>
     <g class="fan" style="visibility:hidden;opacity:0"><path d="M60 150 L44 114 A38 38 0 0 1 84 112 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="M60 150 L52 113 M60 150 L64 111 M60 150 L75 111" stroke="#e0a800" stroke-width="2"/><rect x="57" y="148" width="6" height="16" rx="3" fill="#8a5a3b"/></g>
@@ -476,4 +509,8 @@ function thermoSVG(hot) {
 const STAR = c => `<svg viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38Z" fill="${c}" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`;
 /* accessoires bonus gagnés : SKINS[id] = 'id@skin' (rempli par game.js) */
 const SKINS = {};
-const art = id => `<svg viewBox="0 0 100 100">${relief(ICON[SKINS[id]] || ICON[id] || '')}</svg>`;
+// icône de l'armoire : peinte (art/habits.webp) quand elle existe, le dessin reste dessous pour le repli
+const art = id => { const d = relief(ICON[SKINS[id]] || ICON[id] || ''), I = PERSO_OK && PERSO.icons, r = I && (I.img[SKINS[id]] || I.img[id]);
+  if (!r) return `<svg viewBox="0 0 100 100">${d}</svg>`;
+  const k = 92 / Math.max(r[2], r[3]), w = r[2] * k, h = r[3] * k;
+  return `<svg viewBox="0 0 100 100"><g class="vd">${d}</g>${slice('art/habits.webp', r, I.atlas, (100 - w) / 2, (100 - h) / 2, w, h)}</svg>`; };

@@ -1,12 +1,12 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main.
    L'appel météo (api.open-meteo.com) n'est JAMAIS mis en cache : il passe tout droit. */
-const VERSION = 'habille-20261215-1804-e7bc8f';
+const VERSION = 'habille-20261215-2016-4e8b92';
 const FILES = [
-  './', './index.html', './style.css', './content.js', './art.js', './gestures.js', './scenes.js', './game.js', './thea-kit.js',
+  './', './index.html', './style.css', './content.js', './perso.js', './art.js', './gestures.js', './scenes.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/howler.core.min.js', './vendor/confetti.browser.js',
   './sounds/pop.wav', './sounds/ding.wav', './sounds/splash.wav', './sounds/shake.wav', './sounds/door.wav',
-  './art/fond-l.webp', './art/fond-p.webp', './art/fenetre.webp', './art/porte-cadre.webp', './art/porte-battant.webp', './art/armoire.webp', './art/planche.webp',
+  './art/fond-l.webp', './art/fond-p.webp', './art/fenetre.webp', './art/porte-cadre.webp', './art/porte-battant.webp', './art/armoire.webp', './art/planche.webp', './art/perso.webp', './art/habits.webp',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

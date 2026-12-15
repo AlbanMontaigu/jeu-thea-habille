@@ -229,6 +229,25 @@ function peindre() {
   [['--vx', x1 / fw], ['--vy', y1 / fh], ['--vw', (x2 - x1) / fw], ['--vh', (y2 - y1) / fh]].forEach(([k, v]) => cadre.style.setProperty(k, (100 * v).toFixed(2) + '%'));
   const imgs = { fond: `art/fond-${portrait() ? 'p' : 'l'}.webp`, fenetre: 'art/fenetre.webp', porte: 'art/porte-cadre.webp', armoire: 'art/armoire.webp' };
   Object.entries(imgs).forEach(([k, src]) => { const i = new Image(); i.onload = () => { document.body.classList.add('p-' + k); relayout(); }; i.src = src; });
+  peindrePerso();
+}
+/* fille peinte (perso.js, tools/peint-perso.py) : quand ses deux atlas sont chargés, body.p-perso montre les calques peints
+   (sinon le dessin reste) et ses zones, mesurées sur les vêtements peints, remplacent celles du dessin (taper pour enlever,
+   point d'arrivée d'un habit, aide, bulle de pensée) */
+function peindrePerso() {
+  if (typeof PERSO === 'undefined') return;
+  let n = 0;
+  const ok = () => {
+    if (++n < 2) return;
+    Object.entries(PERSO.zoneBox).forEach(([z, b]) => {
+      ZONE_BOX[z] = b;
+      const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      ZONE_PT[z] = z === 'mains' ? [b[2] - 9, cy] : z === 'tete' ? [cx, b[1] + .45 * (b[3] - b[1])] : z === 'tenue' ? ZONE_PT[z] : [cx, cy];
+    });
+    ZONE_PT.bouche = [130, 113];
+    document.body.classList.add('p-perso');
+  };
+  ['art/perso.webp', 'art/habits.webp'].forEach(src => { const i = new Image(); i.onload = ok; i.src = src; });
 }
 function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); }
 
