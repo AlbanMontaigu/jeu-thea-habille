@@ -193,8 +193,10 @@ function drawWindow() {
 // grille de l'armoire selon l'orientation : recalculée à chaque resize (vrai ou émis par le kit), sans toucher aux habits
 function wardrobeGrid(n = armoireEl.children.length) {
   if (!n) return;
-  const portrait = innerHeight > innerWidth;
-  const cols = portrait ? (n > 10 ? 4 : Math.min(n, 5)) : 2;
+  // le nombre de colonnes qui donne les plus grandes cases dans la place réelle de l'armoire (portrait comme paysage)
+  const W = armoireEl.clientWidth || innerWidth, H = armoireEl.clientHeight || innerHeight;
+  let cols = 1, best = 0;
+  for (let c = 1; c <= n; c++) { const s = Math.min(W / c, H / Math.ceil(n / c)); if (s > best + .5) { best = s; cols = c; } }
   armoireEl.style.setProperty('--cols', cols);
   armoireEl.style.setProperty('--rows', Math.ceil(n / cols));
 }
