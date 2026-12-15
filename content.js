@@ -174,6 +174,9 @@ const SETTINGS = {
   // décor peint (tools/peint.py) : fond `cover` calé en bas = [largeur, hauteur, ligne du sol (bas de la plinthe) en fraction
   // de la hauteur] ; la porte se pose sur cette ligne, la fille et l'armoire debout sur le parquet devant (poseSol, game.js)
   sol: { l: [2752, 1536, .841], p: [1536, 2166, .620] },
+  // éléments peints fixes du fond (fraction de l'image : x1 y1 x2 y2) : la baie ne les coupe jamais (baie(), overlap-check).
+  // La plante de gauche a été retirée de la peinture (15/12, tools/peint.py) : la baie la coupait.
+  decor: { l: { guirlande: [0, 0, 1, .171], panier: [.906, .69, 1, .875] }, p: { guirlande: [0, 0, 1, .098], panier: [.872, .505, 1, .645] } },
   peint: {
     // baie vitrée détourée (art-src/cut, 1660×2180), vitre (x1 y1 x2 y2) où passe la vue météo ; tout autour de la vitre
     // (cadre, tringle, rideaux) reste intact, seule la vitre s'étire, au plus etire = [en largeur, en hauteur] (baie(), game.js)
@@ -181,5 +184,8 @@ const SETTINGS = {
     porte: [864, 1536], battant: [100, 98, 765, 1546], vue: [138, 140, 728, 1536], // chambranle, battant fermé, ouverture (jardin)
     // armoire : 1712×1740 (webp à 1/2) ; tranches border-image haut droite bas gauche (crête et socle intacts, milieu étiré)
     armoire: [1712, 1740], tranches: [280, 407, 240, 400],
+    // jardin peint (dehors-l 2752×1536, dehors-p 1536×2752) dans le repère d'outsideSVG : x y largeur hauteur, bas de la
+    // clôture (62,6 % / 58,3 % de l'image) sur la ligne du sol dessiné (y ≈ 214)
+    dehors: { l: [-160, -3, 620, 346], p: [0, -99, 300, 537.5] },
   },
 };

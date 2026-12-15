@@ -197,12 +197,22 @@ function drawWindow() {
 const roomEl = $('.room'), meubleEl = $('.meuble');
 const portrait = () => matchMedia('(orientation: portrait)').matches;
 // la ligne du sol peinte (bas de la plinthe, fond `cover` calé en bas) : la porte s'y pose, la fille et l'armoire devant
+// le fond peint `cover`, calé en bas et centré : position et échelle à l'écran
+function fondGeo() {
+  const [iw, ih, f] = SETTINGS.sol[portrait() ? 'p' : 'l'], b = document.body.getBoundingClientRect(), k = Math.max(b.width / iw, b.height / ih);
+  return { k, x: b.left + (b.width - iw * k) / 2, y: b.bottom - ih * k, w: iw * k, h: ih * k, sol: b.bottom - (1 - f) * ih * k };
+}
+// boîtes à l'écran des éléments peints fixes du fond (SETTINGS.decor) : la baie ne les coupe pas
+function decorBoxes() {
+  const g = fondGeo();
+  return Object.entries(SETTINGS.decor[portrait() ? 'p' : 'l']).map(([name, [a, b, c, d]]) =>
+    ({ name, left: g.x + a * g.w, top: g.y + b * g.h, right: g.x + c * g.w, bottom: g.y + d * g.h }));
+}
 function poseSol() {
-  const [iw, ih, f] = SETTINGS.sol[portrait() ? 'p' : 'l'], b = document.body.getBoundingClientRect();
-  const solY = b.bottom - (1 - f) * ih * Math.max(b.width / iw, b.height / ih);
+  const solY = fondGeo().sol;
   const r = roomEl.getBoundingClientRect(), cs = getComputedStyle(roomEl), gap = parseFloat(cs.rowGap) || 0;
   const bas = r.bottom - parseFloat(cs.paddingBottom), vm = Math.min(innerWidth, innerHeight) / 100, root = document.documentElement.style;
-  if (portrait()) {   // rangées : fenêtre | fille + porte (bas = plinthe) | sol (pieds de la fille) | armoire devant
+  if (portrait()) {   // rangées : mur (baie, porte ; bas = plinthe) | sol (pieds de la fille, devant la baie) | armoire devant
     const fl = 14 * vm; root.setProperty('--floor', fl + 'px');
     root.setProperty('--bas', Math.max(.22 * r.height, bas - solY - fl - 2 * gap).toFixed(1) + 'px');
   } else root.setProperty('--floor', Math.min(.4 * r.height, Math.max(7 * vm, bas - gap - solY)).toFixed(1) + 'px');
@@ -228,8 +238,14 @@ function meubleTranches() {
    l'image (border-image), seule la vitre s'étire (au plus SETTINGS.peint.etire) pour remplir la case */
 function baie() {
   const { baie: [iw, ih], vitre: [x1, y1, x2, y2], etire: [e0, e1] } = SETTINGS.peint, cadre = $('.cadre-f', fenetreEl);
-  const cw = fenetreEl.clientWidth, ch = fenetreEl.clientHeight;
-  if (cw && ch) {
+  const f = fenetreEl.getBoundingClientRect(), vm = Math.min(innerWidth, innerHeight) / 100;
+  // le bas de la baie (appui) posé sur le parquet, juste devant la plinthe (15/12 : elle s'arrêtait au-dessus du sol) ;
+  // le haut sous les éléments peints du fond qu'elle croiserait (guirlande)
+  const bot = Math.min(f.bottom, fondGeo().sol + 1.2 * vm);
+  const top = decorBoxes().reduce((t, d) => d.right > f.left && d.left < f.right && d.bottom < bot - 20 * vm ? Math.max(t, d.bottom + .5 * vm) : t, f.top);
+  const cw = fenetreEl.clientWidth, ch = bot - top;
+  cadre.style.marginBottom = Math.max(0, f.bottom - bot).toFixed(1) + 'px';
+  if (cw && ch > 0) {
     const k = Math.min(cw / iw, ch / ih), l = x1, rt = iw - x2, t = y1, b = ih - y2, px = v => (k * v).toFixed(1) + 'px', pc = (v, d) => (100 * v / d).toFixed(2) + '%';
     const w = Math.min(cw / k, l + rt + (x2 - x1) * e0), h = Math.min(ch / k, t + b + (y2 - y1) * e1);
     Object.entries({ '--bw': px(w), '--bh': px(h), '--vt': px(t), '--vr': px(rt), '--vb': px(b), '--vl': px(l),
@@ -243,10 +259,22 @@ function vueBaie() {
   const svg = $('.dehors-vue svg', fenetreEl), v = $('.vitre', fenetreEl);
   if (!svg || !v.clientWidth || !v.clientHeight) return;
   const a = v.clientWidth / v.clientHeight, H = Math.min(900, 300 / Math.min(a, 1)), W = Math.min(620, 270 * a);
-  svg.setAttribute('viewBox', a >= 1.25 ? `${150 - W / 2} 30 ${W} 270` : `0 ${300 - H} 300 ${H}`);
+  // portrait : la fille se tient devant le bas de la baie → la scène remonte (on voit plus de pelouse, y jusqu'à 420) pour
+  // que le soleil et l'arbre restent au-dessus et à côté d'elle
+  const yb = portrait() && a < 1.25 ? 420 : 300;
+  svg.setAttribute('viewBox', a >= 1.25 ? `${150 - W / 2} 30 ${W} 270` : `0 ${yb - H} 300 ${H}`);
+}
+// la scène dehors à la même échelle en portrait qu'en paysage : écran haut = vue plus haute (350 unités) et plus étroite,
+// centrée sur le chemin ; la fille y est plus petite (style.css) et reste à l'échelle de la clôture
+function vueDehors() {
+  const svg = $('.dehors-vue svg', dehorsEl), w = dehorsEl.clientWidth, h = dehorsEl.clientHeight;
+  if (!svg || !w || !h) return;
+  const a = w / h;
+  svg.setAttribute('viewBox', a >= 1 ? '-110 40 520 260' : `${(150 - 175 * a).toFixed(1)} -50 ${(350 * a).toFixed(1)} 350`);
 }
 function peindre() {
-  const imgs = { fond: `art/fond-${portrait() ? 'p' : 'l'}.webp`, fenetre: 'art/baie.webp', porte: 'art/porte-cadre.webp', armoire: 'art/armoire.webp' };
+  const imgs = { fond: `art/fond-${portrait() ? 'p' : 'l'}.webp`, fenetre: 'art/baie.webp', porte: 'art/porte-cadre.webp', armoire: 'art/armoire.webp',
+    dehors: `art/dehors-${portrait() ? 'p' : 'l'}.webp` };
   Object.entries(imgs).forEach(([k, src]) => { const i = new Image(); i.onload = () => { document.body.classList.add('p-' + k); relayout(); }; i.src = src; });
   peindrePerso();
 }
@@ -268,7 +296,7 @@ function peindrePerso() {
   };
   ['art/perso.webp', 'art/habits.webp'].forEach(src => { const i = new Image(); i.onload = ok; i.src = src; });
 }
-function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); baie(); }
+function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); baie(); vueDehors(); }
 
 // grille de l'armoire selon l'orientation : recalculée à chaque resize (vrai ou émis par le kit), sans toucher aux habits
 function wardrobeGrid(n = armoireEl.children.length) {

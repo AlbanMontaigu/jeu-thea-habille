@@ -40,6 +40,7 @@ function outside(v) {
   $('.dehors-deco', dehorsEl).replaceChildren();
   $('.dehors-perso', dehorsEl).appendChild(persoEl);
   dehorsEl.classList.remove('hidden'); document.body.dataset.phase = 'dehors';
+  vueDehors();
   setFace('neutre');
   game.lastScene = v.win || v.gag;
   const tl = gsap.timeline();

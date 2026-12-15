@@ -429,6 +429,20 @@ function multiplyOver(c, a) {
   return '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255;
     return Math.round(255 * v * (1 - a + a * v)).toString(16).padStart(2, '0'); }).join('');
 }
+/* jardin peint (art/dehors-l|p.webp, tools/peint.py) : ciel transparent, le ciel de la météo passe derrière ; une image par
+   orientation (CSS), posée dans le repère de la scène (SETTINGS.peint.dehors : x y largeur hauteur, la clôture vers y = 214).
+   Par-dessus, des voiles FIXES selon le temps et la saison (rien d'animé) : gris par temps couvert, givre, neige, herbe sèche
+   d'automne (fondu de y = 112 à 150, sous la ligne du ciel la plus basse, pour ne pas teinter le ciel). Montrés seulement quand les peintures sont chargées (body.p-dehors) ; sinon le sol dessiné reste. */
+function dehorsPeint(w, season, ground) {
+  const D = SETTINGS.peint.dehors, img = o => { const [x, y, W, H] = D[o];
+    return `<image class="pd-${o}" href="art/dehors-${o}.webp" x="${x}" y="${y}" width="${W}" height="${H}" preserveAspectRatio="none"/>`; };
+  const all = (c, a) => `<linearGradient id="vg${c.slice(1)}" gradientUnits="userSpaceOnUse" x1="0" y1="112" x2="0" y2="150"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}"/></linearGradient>
+    <rect x="-160" y="112" width="620" height="348" fill="url(#vg${c.slice(1)})" opacity="${a}"/>`;
+  const sol = (c, a) => `<path d="M-160 216 Q90 204 460 216 L460 460 L-160 460 Z" fill="${c}" opacity="${a}"/>`;
+  const voile = (w === 'neige' || season === 'hiver' ? all('#fff', .4) + sol('#fff', .62) : w === 'froid' ? all('#eaf4fa', .3) + sol('#e3f0f6', .45)
+    : season === 'automne' ? sol('#d9a441', .25) : '') + (w === 'pluie' || w === 'frais' || w === 'neige' ? all('#6f8196', .16) : '');
+  return `<g class="pd">${img('l')}${img('p')}${voile}</g>`;
+}
 /* wide : la grande scène dehors (plus large que la fenêtre, pour un écran en paysage). Fenêtre : la baie est haute, le ciel
    monte jusqu'à y = -600 ; la fenêtre prend la scène large et game.js (vueBaie) cadre le viewBox sur la vitre */
 function outsideSVG(w, season, wide = false) {
@@ -445,12 +459,14 @@ function outsideSVG(w, season, wide = false) {
   ${grey ? '' : `<g class="sun-rays" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-opacity="1">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${70 + Math.cos(a) * 38} ${64 + Math.sin(a) * 38} L${70 + Math.cos(a) * 50} ${64 + Math.sin(a) * 50}"/>`; }).join('')}</g>
   <circle class="sun" cx="70" cy="64" r="${w === 'chaud' ? 34 : 28}" fill="${w === 'chaud' ? '#ffc21a' : '#ffd23f'}"/>`}
   <g class="clouds">${cloud(30, 60, 1, grey ? '#7d8fa3' : '#fff')}${cloud(170, 40, 1.3, grey ? '#94a5b7' : '#fff')}${grey ? cloud(110, 90, .9, '#6f8196') : ''}${cloud(200, -90, 1.2, grey ? '#7d8fa3' : '#fff') + (grey ? cloud(40, -40, 1.1, '#8a9bae') + cloud(120, -190, 1.3, '#7d8fa3') : '')}</g>
-  <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${ground}"/>
-  <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${multiplyOver(ground, .7)}"/>
+  <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 460 L${x0} 460 Z" fill="${ground}"/>
+  <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 460 L${x0} 460 Z" fill="${multiplyOver(ground, .7)}"/>
+  ${dehorsPeint(w, season, ground)}
   ${w === 'froid' ? `<ellipse cx="70" cy="272" rx="44" ry="9" fill="#d6f0ff" stroke="#fff" stroke-width="2"/><path d="M44 270 L60 274 M78 268 L98 272 M60 278 L74 276" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : ''}
   ${puddles}
   ${w === 'neige' ? `<ellipse cx="60" cy="262" rx="46" ry="12" fill="#fff"/><ellipse cx="170" cy="282" rx="40" ry="9" fill="#fff"/><ellipse cx="${x1 - 50}" cy="250" rx="50" ry="12" fill="#fff"/>` : ''}
-  ${treeSVG(season, w === 'frais')}
+  <g class="vec-d">${treeSVG(season, w === 'frais')}</g>
+  <g class="pd${w === 'frais' ? ' sway' : ''}"><image href="art/arbre-${season}.webp" x="156" y="79" width="160" height="175" preserveAspectRatio="xMidYMax meet"/></g>
   ${season === 'automne' ? `<g class="leaves-fall">${[[190, 40], [250, 10], [215, -60], [270, -120], [200, -170], [240, -230]].map(([x, y], i) =>
     leafPath(x, y, i * 50, i % 2 ? '#e0782e' : '#c94a1f')).join('')}</g>` : ''}
   ${weatherFx(w, x0, x1)}

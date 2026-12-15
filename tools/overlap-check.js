@@ -22,7 +22,7 @@ let VIEWPORTS = [
 if (opt('--size')) VIEWPORTS = opt('--size').split(',').map(s => [...s.split('x').map(Number), s]);
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium', '/usr/bin/google-chrome'].find(p => fs.existsSync(p));
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.wav': 'audio/wav' };
 const server = http.createServer((req, res) => {
   const [p0, q] = decodeURIComponent(req.url).split('?');
   const p = path.join(ROOT, p0.replace(/\/$/, '/index.html'));
@@ -62,6 +62,8 @@ const PAGE_HELPERS = () => {
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
       const a = items[i], b = items[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      // Théa peut se tenir DEVANT la baie (portrait, 15/12) : contrôlé plus bas (la vitre reste lisible autour d'elle)
+      if ([a.name, b.name].sort().join() === '#fenetre,#perso-place') continue;
       if (inter(a, b, 1)) issues.push(`${a.name} chevauche ${b.name}`);
     }
     // le dessin du personnage reste dans sa case (le parapluie ne déborde pas sur la fenêtre ou la porte)
@@ -69,6 +71,18 @@ const PAGE_HELPERS = () => {
     if (vis(body) && host.id === 'perso-place') { const b = body.getBoundingClientRect(), h = host.getBoundingClientRect();
       const d = Math.max(h.left - b.left, b.right - h.right, h.top - b.top, b.bottom - h.bottom);
       if (d > 2) issues.push(`le dessin du personnage déborde de sa case (${(d / vmin).toFixed(1)} vmin)`); }
+    // la baie vitrée peinte (15/12/2026) : son bas posé sur le parquet (au plus 2 px au-dessus de la ligne du sol peinte),
+    // jamais sur un élément peint fixe du fond (SETTINGS.decor : guirlande, panier… ; la plante a été retirée), et la fille
+    // devant elle n'en cache pas plus de la moitié de la vitre
+    const cadre = document.querySelector('#fenetre .cadre-f'), vitre = document.querySelector('#fenetre .vitre');
+    if (vis(cadre) && document.body.classList.contains('p-fond') && document.body.classList.contains('p-fenetre') && !document.body.dataset.phase) {
+      const c = cadre.getBoundingClientRect(), sol = fondGeo().sol;
+      if (c.bottom < sol - 2) issues.push(`la baie ne va pas jusqu'au sol (${((sol - c.bottom) / vmin).toFixed(1)} vmin au-dessus)`);
+      decorBoxes().forEach(d => { if (inter(c, d, 1)) issues.push(`la baie coupe ${d.name} (décor peint du fond)`); });
+      const v = vitre.getBoundingClientRect(), pb = body && vis(body) && host.id === 'perso-place' ? body.getBoundingClientRect() : null;
+      if (pb) { const ix = Math.max(0, Math.min(v.right, pb.right) - Math.max(v.left, pb.left)), iy = Math.max(0, Math.min(v.bottom, pb.bottom) - Math.max(v.top, pb.top));
+        if (ix * iy > .5 * v.width * v.height) issues.push(`la fille cache ${Math.round(100 * ix * iy / (v.width * v.height))} % de la vitre`); }
+    }
     // la bulle de pensée ne touche jamais le dessin du personnage
     const bulle = document.querySelector('.pensee');
     if (vis(bulle) && vis(body)) { const a = bulle.getBoundingClientRect(), b = body.getBoundingClientRect();
@@ -94,6 +108,8 @@ const PAGE_HELPERS = () => {
     page.on('pageerror', e => errs.push(e.message));
     await page.goto(base);
     await page.waitForSelector('.tk-upd', { timeout: 4000 }).catch(() => out.push('  ✗ le 🔄 du kit n\'est pas apparu'));
+    await page.waitForFunction(() => ['p-fond', 'p-fenetre', 'p-dehors'].every(c => document.body.classList.contains(c)), null, { timeout: 5000 })
+      .catch(() => out.push('  ✗ décor peint non chargé (fond, baie, dehors)'));
     await page.evaluate(PAGE_HELPERS);
     await page.evaluate(() => { gsap.globalTimeline.timeScale(5); game.stars = 64; drawStars(); }); // pire cas : la bande du haut pleine d'étoiles (12 grosses + 4)
     const ids = await page.evaluate(() => Object.keys(WEATHERS));
