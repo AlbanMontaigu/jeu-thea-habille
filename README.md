@@ -7,7 +7,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 
 ## Comment on joue
 
-- **La fenêtre** montre le temps (pluie, flaques, neige, soleil qui rayonne… ; thermomètre bleu ou rouge, buée quand il fait froid, jamais de chiffres) et la saison par l'arbre (fleurs au printemps, fruits l'été, feuilles rousses l'automne, branches nues l'hiver).
+- **La baie vitrée** (grande, du sol au plafond en paysage, bandeau sur tout le mur en portrait) montre le temps (pluie, flaques, neige, soleil qui rayonne… ; thermomètre bleu ou rouge, buée quand il fait froid, jamais de chiffres) et la saison par l'arbre (fleurs au printemps, fruits l'été, feuilles rousses l'automne, branches nues l'hiver).
 - **L'armoire** : taper un vêtement, il vole sur le personnage (le glisser marche aussi). Taper un vêtement porté (sur lui ou dans l'armoire) : il retourne dans l'armoire.
 - **La crème solaire** : elle vole jusqu'à sa joue ; on frotte en faisant glisser le tube sur son visage (une tape sur le tube suffit, et au bout de 5 s il étale tout seul).
 - **La porte** (sur le mur du fond, au ras du plancher) : il sort.
@@ -43,7 +43,7 @@ Dessiné (jamais de photo, jamais le prénom écrit : dépôt public). Réglages
 
 ## Fichiers
 
-`index.html`, `style.css`, `game.js` (moteur), `gestures.js` (gestes), `scenes.js` (sortie, scènes drôles et joyeuses), `content.js` (données), `art.js` (dessins), `art/` (décor peint de la chambre : fond paysage/portrait, fenêtre, porte, armoire, étagère ; webp produits par `tools/peint.py` depuis `art-src/`, gitignoré, peint par `tools/gemini-img.py` ; repères dans `SETTINGS.sol` / `SETTINGS.peint`), `sounds/` (bruitages synthétisés par `tools/make-sounds.py`), `vendor/` (GSAP 3.15.1, Howler 2.2.4, canvas-confetti 1.9.4), `thea-kit.js` (kit commun, copie), `sw.js` + `manifest.json` + `icons/` (`tools/make-icons.js`), `tools/` (tests).
+`index.html`, `style.css`, `game.js` (moteur), `gestures.js` (gestes), `scenes.js` (sortie, scènes drôles et joyeuses), `content.js` (données), `art.js` (dessins), `art/` (décor peint de la chambre : fond paysage/portrait, baie vitrée, porte, armoire, étagère ; webp produits par `tools/peint.py` depuis `art-src/`, gitignoré, peint par `tools/gemini-img.py` ; repères dans `SETTINGS.sol` / `SETTINGS.peint`), `sounds/` (bruitages synthétisés par `tools/make-sounds.py`), `vendor/` (GSAP 3.15.1, Howler 2.2.4, canvas-confetti 1.9.4), `thea-kit.js` (kit commun, copie), `sw.js` + `manifest.json` + `icons/` (`tools/make-icons.js`), `tools/` (tests).
 
 ## Tests
 

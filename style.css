@@ -58,31 +58,34 @@ body.p-fond { background: #fdf0dc url(art/fond-l.webp) center 100% / cover no-re
   background: #fff8ee; box-shadow: inset 0 -.5vmin 0 #e6cfae, 0 -.3vmin 0 #ecd6b6; }
 @media (orientation: landscape) {
   /* fenêtre | fille | porte | armoire ; dessous, le sol où la fille et l'armoire se tiennent */
-  .room { grid-template-columns: minmax(0, 22fr) minmax(0, 28fr) minmax(0, 24fr) minmax(0, 26fr);
+  .room { grid-template-columns: minmax(0, 26fr) minmax(0, 26fr) minmax(0, 19fr) minmax(0, 29fr);
     grid-template-rows: minmax(0, 1fr) var(--floor); grid-template-areas: "win char door ward" ". char . ward"; }
   .sol { grid-row: 2 / -1; }
-  .fenetre { margin: 3vmin 0 7vmin; }
+  .fenetre { margin: 1vmin 0 0; }
 }
 @media (orientation: portrait) {
-  /* fenêtre au mur en haut à gauche, la fille dessous (devant le mur), la porte à droite ; l'armoire devant, en bas */
+  /* baie en bandeau sur toute la largeur du mur, dessous la fille (devant le mur) et la porte à droite ; l'armoire devant, en bas */
   .room { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 2fr) var(--floor) var(--bas);
-    grid-template-areas: "win door" "char door" "char ." "ward ward"; }
+    grid-template-rows: minmax(0, .8fr) minmax(0, 1.2fr) var(--floor) var(--bas);
+    grid-template-areas: "win win" "char door" "char ." "ward ward"; }
   .sol { grid-row: 3 / -1; }
-  .fenetre { margin: 0 4vmin 2vmin; }
+  .fenetre { margin: 0 1vmin 1vmin; }
 }
 body[data-phase="dehors"] .room { visibility: hidden; }
 
 /* La fenêtre : le temps qu'il fait dehors. .cadre-f = la fenêtre aux proportions du cadre peint (--fen-r), la plus grande
    possible dans sa case ; .vitre = là où passe la vue météo (SETTINGS.peint.vitre, posée par game.js). Cadre peint par-dessus
    (body.p-fenetre) ; sinon le cadre dessiné (bordure blanche + croisée). */
-.fenetre { grid-area: win; position: relative; min-height: 0; container-type: size; display: flex; justify-content: center; align-items: flex-start; }
+.fenetre { grid-area: win; position: relative; min-height: 0; container-type: size; display: flex; justify-content: center; align-items: flex-end; }
 .cadre-f { --fen-r: .843; position: relative; flex: none; width: min(100cqw, 100cqh * var(--fen-r)); aspect-ratio: var(--fen-r);
   overflow: hidden; border-radius: 2vmin; border: 2vmin solid #fff; box-shadow: 0 0 0 .6vmin #d9b48a, 0 1vmin 0 .6vmin rgba(0, 0, 0, .08); background: #bfe6ff; }
 .vitre { position: absolute; inset: 0; overflow: hidden; background: #bfe6ff; }
-.p-fenetre .cadre-f { border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
-.p-fenetre .cadre-f::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(art/fenetre.webp) 0 0 / 100% 100% no-repeat; }
-.p-fenetre .vitre { inset: auto; left: var(--vx); top: var(--vy); width: var(--vw); height: var(--vh); }
+/* baie vitrée peinte : taille posée par game.js (baie()) ; cadre, tringle et rideaux intacts (border-image, rideaux étirés en
+   hauteur seulement), seule la vitre s'étire : haute en paysage, bandeau panoramique en portrait */
+.p-fenetre .cadre-f { width: var(--bw); height: var(--bh); aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.p-fenetre .cadre-f::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 0 solid transparent;
+  border-image: url(art/baie.webp) var(--st) var(--sr) var(--sb) var(--sl) fill / var(--vt) var(--vr) var(--vb) var(--vl) stretch; }
+.p-fenetre .vitre { inset: var(--vt) var(--vr) var(--vb) var(--vl); }
 .p-fenetre .croisee { display: none; }
 .dehors-vue { position: absolute; inset: 0; }
 .dehors-vue svg { width: 100%; height: 100%; display: block; }
@@ -92,7 +95,7 @@ body[data-phase="dehors"] .room { visibility: hidden; }
 .buee { position: absolute; inset: 0; opacity: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, .15), rgba(255, 255, 255, .7)); }
 .fenetre.froid .buee { opacity: 1; }
-.thermo { position: absolute; top: 1.5vmin; right: 1.5vmin; width: 4.5vmin; height: 11vmin; }
+.thermo { position: absolute; top: 2vmin; right: 2vmin; width: 6.5vmin; height: 16vmin; }
 .thermo svg { width: 100%; height: 100%; display: block; }
 .reel { position: absolute; top: 1vmin; left: 1vmin; font-size: 5vmin; line-height: 1;
   filter: drop-shadow(0 .3vmin .3vmin rgba(0, 0, 0, .25)); }

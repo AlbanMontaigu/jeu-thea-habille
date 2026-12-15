@@ -182,7 +182,8 @@ persoEl.innerHTML = characterSVG(); // un accessoire bonus vient d'être gagné
 }
 
 function drawWindow() {
-  $('.dehors-vue', fenetreEl).innerHTML = outsideSVG(look(), game.season);
+  $('.dehors-vue', fenetreEl).innerHTML = outsideSVG(look(), game.season, true);
+  vueBaie();
   const cold = temp() === 'froid', hot = temp() === 'chaud';
   fenetreEl.classList.toggle('froid', cold);
   const th = $('.thermo', fenetreEl);
@@ -223,11 +224,29 @@ function meubleTranches() {
   meubleEl.style.setProperty('--mt', (k * t).toFixed(1) + 'px'); meubleEl.style.setProperty('--mb', (k * b).toFixed(1) + 'px');
   meubleEl.style.setProperty('--ml', side(l)); meubleEl.style.setProperty('--mr', side(r));
 }
+/* la baie vitrée peinte, la plus grande possible dans sa case, posée en bas : cadre, tringle et rideaux à l'échelle k de
+   l'image (border-image), seule la vitre s'étire (au plus SETTINGS.peint.etire) pour remplir la case */
+function baie() {
+  const { baie: [iw, ih], vitre: [x1, y1, x2, y2], etire: [e0, e1] } = SETTINGS.peint, cadre = $('.cadre-f', fenetreEl);
+  const cw = fenetreEl.clientWidth, ch = fenetreEl.clientHeight;
+  if (cw && ch) {
+    const k = Math.min(cw / iw, ch / ih), l = x1, rt = iw - x2, t = y1, b = ih - y2, px = v => (k * v).toFixed(1) + 'px', pc = (v, d) => (100 * v / d).toFixed(2) + '%';
+    const w = Math.min(cw / k, l + rt + (x2 - x1) * e0), h = Math.min(ch / k, t + b + (y2 - y1) * e1);
+    Object.entries({ '--bw': px(w), '--bh': px(h), '--vt': px(t), '--vr': px(rt), '--vb': px(b), '--vl': px(l),
+      '--st': pc(t, ih), '--sr': pc(rt, iw), '--sb': pc(b, ih), '--sl': pc(l, iw) }).forEach(([n, v]) => cadre.style.setProperty(n, v));
+  }
+  vueBaie();
+}
+// la vue dehors couvre la vitre, le sol en bas : vitre haute = le paysage (soleil à gauche, arbre à droite) et beaucoup de
+// ciel ; vitre large (bandeau en portrait) = la scène large (x de -160 à 460), ciel et sol
+function vueBaie() {
+  const svg = $('.dehors-vue svg', fenetreEl), v = $('.vitre', fenetreEl);
+  if (!svg || !v.clientWidth || !v.clientHeight) return;
+  const a = v.clientWidth / v.clientHeight, H = Math.min(900, 300 / Math.min(a, 1)), W = Math.min(620, 270 * a);
+  svg.setAttribute('viewBox', a >= 1.25 ? `${150 - W / 2} 30 ${W} 270` : `0 ${300 - H} 300 ${H}`);
+}
 function peindre() {
-  const P = SETTINGS.peint, [fw, fh] = P.fenetre, [x1, y1, x2, y2] = P.vitre, cadre = $('.cadre-f', fenetreEl);
-  cadre.style.setProperty('--fen-r', (fw / fh).toFixed(4));
-  [['--vx', x1 / fw], ['--vy', y1 / fh], ['--vw', (x2 - x1) / fw], ['--vh', (y2 - y1) / fh]].forEach(([k, v]) => cadre.style.setProperty(k, (100 * v).toFixed(2) + '%'));
-  const imgs = { fond: `art/fond-${portrait() ? 'p' : 'l'}.webp`, fenetre: 'art/fenetre.webp', porte: 'art/porte-cadre.webp', armoire: 'art/armoire.webp' };
+  const imgs = { fond: `art/fond-${portrait() ? 'p' : 'l'}.webp`, fenetre: 'art/baie.webp', porte: 'art/porte-cadre.webp', armoire: 'art/armoire.webp' };
   Object.entries(imgs).forEach(([k, src]) => { const i = new Image(); i.onload = () => { document.body.classList.add('p-' + k); relayout(); }; i.src = src; });
   peindrePerso();
 }
@@ -249,15 +268,16 @@ function peindrePerso() {
   };
   ['art/perso.webp', 'art/habits.webp'].forEach(src => { const i = new Image(); i.onload = ok; i.src = src; });
 }
-function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); }
+function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); baie(); }
 
 // grille de l'armoire selon l'orientation : recalculée à chaque resize (vrai ou émis par le kit), sans toucher aux habits
 function wardrobeGrid(n = armoireEl.children.length) {
   if (!n) return;
   // le nombre de colonnes qui donne les plus grandes cases dans la place réelle de l'armoire (portrait comme paysage)
   const W = armoireEl.clientWidth || innerWidth, H = armoireEl.clientHeight || innerHeight;
+  const gap = parseFloat(getComputedStyle(armoireEl).rowGap) || 0;   // les rangées sont séparées : sans compter l'écart, 6 rangées passaient sous 12 vmin
   let cols = 1, best = 0;
-  for (let c = 1; c <= n; c++) { const s = Math.min(W / c, H / Math.ceil(n / c)); if (s > best + .5) { best = s; cols = c; } }
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min(W / c, (H - (r - 1) * gap) / r); if (s > best + .5) { best = s; cols = c; } }
   armoireEl.style.setProperty('--cols', cols);
   armoireEl.style.setProperty('--rows', Math.ceil(n / cols));
 }

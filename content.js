@@ -175,7 +175,9 @@ const SETTINGS = {
   // de la hauteur] ; la porte se pose sur cette ligne, la fille et l'armoire debout sur le parquet devant (poseSol, game.js)
   sol: { l: [2752, 1536, .841], p: [1536, 2166, .620] },
   peint: {
-    fenetre: [644, 764], vitre: [150, 88, 500, 666],      // image détourée, puis la vitre (x1 y1 x2 y2) où passe la vue météo
+    // baie vitrée détourée (art-src/cut, 1660×2180), vitre (x1 y1 x2 y2) où passe la vue météo ; tout autour de la vitre
+    // (cadre, tringle, rideaux) reste intact, seule la vitre s'étire, au plus etire = [en largeur, en hauteur] (baie(), game.js)
+    baie: [1660, 2180], vitre: [344, 158, 1334, 1956], etire: [4, 1.8],
     porte: [864, 1536], battant: [100, 98, 765, 1546], vue: [138, 140, 728, 1536], // chambranle, battant fermé, ouverture (jardin)
     // armoire : 1712×1740 (webp à 1/2) ; tranches border-image haut droite bas gauche (crête et socle intacts, milieu étiré)
     armoire: [1712, 1740], tranches: [280, 407, 240, 400],

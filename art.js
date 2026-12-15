@@ -406,13 +406,13 @@ function weatherFx(w, x0 = 0, x1 = 300) {
   if (w === 'pluie') {
     let r = '';
     const n = Math.round(26 * (x1 - x0) / 300);
-    for (let i = 0; i < n; i++) { const x = x0 + (i * 47) % (x1 - x0) + 4, y = (i * 83) % 300; r += `<path d="M${x} ${y} l-5 14 M${x} ${y - 300} l-5 14"/>`; }
-    return `<g class="rain" stroke="#e8f2ff" stroke-width="2.6" stroke-linecap="round" opacity=".85">${r}</g>`;
+    for (let i = 0; i < n; i++) { const x = x0 + (i * 47) % (x1 - x0) + 4, y = (i * 83) % 300; for (let k = 0; k < 4; k++) r += `<path d="M${x} ${y - 300 * k} l-6 18"/>`; }
+    return `<g class="rain" stroke="#e8f2ff" stroke-width="3.4" stroke-linecap="round" opacity=".85">${r}</g>`;
   }
   if (w === 'neige') {
     let f = '';
     const n = Math.round(30 * (x1 - x0) / 300);
-    for (let i = 0; i < n; i++) { const x = x0 + (i * 53) % (x1 - x0) + 3, y = (i * 71) % 300, r = 2 + (i % 3) * .8; f += `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y - 300}" r="${r}"/>`; }
+    for (let i = 0; i < n; i++) { const x = x0 + (i * 53) % (x1 - x0) + 3, y = (i * 71) % 300, r = 3 + (i % 3) * 1.2; for (let k = 0; k < 4; k++) f += `<circle cx="${x}" cy="${y - 300 * k}" r="${r}"/>`; }
     return `<g class="snow" fill="#fff" opacity=".95">${f}</g>`;
   }
   return '';
@@ -429,7 +429,8 @@ function multiplyOver(c, a) {
   return '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255;
     return Math.round(255 * v * (1 - a + a * v)).toString(16).padStart(2, '0'); }).join('');
 }
-/* wide : la grande scène dehors (plus large que la fenêtre, pour un écran en paysage) */
+/* wide : la grande scène dehors (plus large que la fenêtre, pour un écran en paysage). Fenêtre : la baie est haute, le ciel
+   monte jusqu'à y = -600 ; la fenêtre prend la scène large et game.js (vueBaie) cadre le viewBox sur la vitre */
 function outsideSVG(w, season, wide = false) {
   const x0 = wide ? -160 : 0, x1 = wide ? 460 : 300;
   const [s1, s2] = SKY[w] || SKY.frais;
@@ -440,10 +441,10 @@ function outsideSVG(w, season, wide = false) {
     <ellipse class="ripple" cx="70" cy="272" rx="14" ry="3" fill="none" stroke="#e8f2ff" stroke-width="2"/>` : '';
   return `<svg viewBox="${wide ? '-110 40 520 260' : '0 0 300 300'}" preserveAspectRatio="xMidYMax slice">
   <defs><linearGradient id="sky-${w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs>
-  <rect x="${x0}" width="${x1 - x0}" height="300" fill="url(#sky-${w})"/>
+  <rect x="${x0}" y="-600" width="${x1 - x0}" height="900" fill="${s1}"/><rect x="${x0}" width="${x1 - x0}" height="300" fill="url(#sky-${w})"/>
   ${grey ? '' : `<g class="sun-rays" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-opacity="1">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${70 + Math.cos(a) * 38} ${64 + Math.sin(a) * 38} L${70 + Math.cos(a) * 50} ${64 + Math.sin(a) * 50}"/>`; }).join('')}</g>
   <circle class="sun" cx="70" cy="64" r="${w === 'chaud' ? 34 : 28}" fill="${w === 'chaud' ? '#ffc21a' : '#ffd23f'}"/>`}
-  <g class="clouds">${cloud(30, 60, 1, grey ? '#7d8fa3' : '#fff')}${cloud(170, 40, 1.3, grey ? '#94a5b7' : '#fff')}${grey ? cloud(110, 90, .9, '#6f8196') : ''}</g>
+  <g class="clouds">${cloud(30, 60, 1, grey ? '#7d8fa3' : '#fff')}${cloud(170, 40, 1.3, grey ? '#94a5b7' : '#fff')}${grey ? cloud(110, 90, .9, '#6f8196') : ''}${cloud(200, -90, 1.2, grey ? '#7d8fa3' : '#fff') + (grey ? cloud(40, -40, 1.1, '#8a9bae') + cloud(120, -190, 1.3, '#7d8fa3') : '')}</g>
   <path d="M${x0} 214 Q-60 230 0 220 Q80 200 160 214 Q230 226 300 210 Q380 196 ${x1} 216 L${x1} 300 L${x0} 300 Z" fill="${ground}"/>
   <path d="M${x0} 240 Q90 226 ${x1} 240 L${x1} 300 L${x0} 300 Z" fill="${multiplyOver(ground, .7)}"/>
   ${w === 'froid' ? `<ellipse cx="70" cy="272" rx="44" ry="9" fill="#d6f0ff" stroke="#fff" stroke-width="2"/><path d="M44 270 L60 274 M78 268 L98 272 M60 278 L74 276" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : ''}

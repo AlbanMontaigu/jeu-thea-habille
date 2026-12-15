@@ -3,7 +3,8 @@
 
 Usage : python3 tools/peint.py      (depuis le dépôt ; lit art-src/, gitignoré)
   art-src/bg-l.png, bg-p.png    → art/fond-l.webp (1920 px de large), art/fond-p.webp (1080 px)   (mur, plinthe, parquet)
-  art-src/fenetre.png           → art/fenetre.webp (cadre + rideaux, vitres trouées : la vue météo passe derrière)
+  art-src/baie.png              → art/baie.webp (baie vitrée du sol au plafond, rideaux repoussés, vitres trouées : la vue
+                                  météo passe derrière ; étirée en hauteur seulement, border-image, cf. SETTINGS.peint.baie)
   art-src/porte.png             → art/porte-cadre.webp + art/porte-battant.webp (chambranle ouvert en bas, battant)
   art-src/armoire.png           → art/armoire.webp (meuble ouvert, étiré en border-image : bords intacts, milieu étiré)
   art-src/planche.png           → art/planche.webp (l'étagère sous chaque vêtement)
@@ -21,7 +22,7 @@ os.makedirs(ART, exist_ok=True)
 cut = lambda planche, c, r, names, mx, holes='': subprocess.run(
     [sys.executable, os.path.join(ROOT, 'tools/cutout.py'), os.path.join(SRC, planche + '.png'), str(c), str(r), CUT, *names,
      '--max', str(mx), '--holes', holes], check=True, stdout=subprocess.DEVNULL)
-cut('fenetre', 1, 1, ['fenetre'], 1024, 'fenetre')
+cut('baie', 1, 1, ['baie'], 2400, 'baie')
 cut('porte', 2, 1, ['porte-cadre', 'porte-battant'], 2048)
 cut('armoire', 1, 1, ['armoire'], 2048)
 cut('planche', 1, 1, ['planche'], 1400)
@@ -48,7 +49,7 @@ for o, w in (('l', 1920), ('p', 1080)):
 arm = Image.open(os.path.join(CUT, 'armoire.webp')).convert('RGBA'); a = np.array(arm)
 a[830:945, :46, 3] = 0; a[830:945, 1664:, 3] = 0          # boutons qui dépassent des portes ouvertes (étirés sinon)
 total += save(Image.fromarray(a), 'armoire', 1712 // 2, 80)
-total += save(Image.open(os.path.join(CUT, 'fenetre.webp')).convert('RGBA'), 'fenetre', 480, 82)
+total += save(Image.open(os.path.join(CUT, 'baie.webp')).convert('RGBA'), 'baie', 640, 78)
 total += save(Image.open(os.path.join(CUT, 'porte-cadre.webp')).convert('RGBA'), 'porte-cadre', 432, 82)
 total += save(Image.open(os.path.join(CUT, 'porte-battant.webp')).convert('RGBA'), 'porte-battant', 364, 82)
 total += save(Image.open(os.path.join(CUT, 'planche.webp')).convert('RGBA'), 'planche', 616, 82)
