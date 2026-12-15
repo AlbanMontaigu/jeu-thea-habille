@@ -425,14 +425,20 @@ function outsideSVG(w, season, wide = false) {
 
 /* ---------- Porte (viewBox 0 0 100 200) : le battant s'ouvre vers la gauche ---------- */
 function doorSVG() {
-  return `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMax meet">
-  <rect x="4" y="4" width="92" height="196" rx="6" fill="#8a5a3b"/>
-  <rect x="12" y="12" width="76" height="188" fill="#fff6c9"/>
-  <path d="M12 150 Q50 140 88 150 L88 200 L12 200Z" fill="#a6d64f"/>
-  <g class="battant"><rect x="12" y="12" width="76" height="188" fill="#e98b4a" stroke="#b5622b" stroke-width="3"/>
+  // peinte (art/porte-*.webp, SETTINGS.peint) : chambranle ouvert en bas, le jardin derrière, le battant qui pivote (.battant) ;
+  // le dessin vectoriel (.vec) reste dessous en repli, masqué quand les images sont chargées (body.p-porte)
+  const P = SETTINGS.peint, [W, H] = P.porte, [x1, y1, x2, y2] = P.battant, [v1, w1, v2, w2] = P.vue;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet">
+  <g class="vec" transform="scale(${W / 100} ${H / 200})"><rect x="4" y="4" width="92" height="196" rx="6" fill="#8a5a3b"/></g>
+  <rect x="${v1}" y="${w1}" width="${v2 - v1}" height="${w2 - w1}" fill="#fff6c9"/>
+  <path d="M${v1} ${w2 - 360} Q${(v1 + v2) / 2} ${w2 - 420} ${v2} ${w2 - 360} L${v2} ${w2} L${v1} ${w2}Z" fill="#a6d64f"/>
+  <image class="peint" href="art/porte-cadre.webp" x="0" y="0" width="${W}" height="${H}"/>
+  <g class="battant"><g class="vec" transform="translate(${x1} ${y1}) scale(${(x2 - x1) / 76} ${(y2 - y1) / 188}) translate(-12 -12)">
+    <rect x="12" y="12" width="76" height="188" fill="#e98b4a" stroke="#b5622b" stroke-width="3"/>
     <rect x="22" y="24" width="56" height="64" rx="5" fill="none" stroke="#b5622b" stroke-width="3"/>
     <rect x="22" y="104" width="56" height="80" rx="5" fill="none" stroke="#b5622b" stroke-width="3"/>
     <circle cx="76" cy="100" r="6" fill="#ffd23f" stroke="#b58a00" stroke-width="2"/></g>
+    <image class="peint" href="art/porte-battant.webp" x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" preserveAspectRatio="none"/></g>
 </svg>`;
 }
 

@@ -43,7 +43,7 @@ Dessiné (jamais de photo, jamais le prénom écrit : dépôt public). Réglages
 
 ## Fichiers
 
-`index.html`, `style.css`, `game.js` (moteur), `gestures.js` (gestes), `scenes.js` (sortie, scènes drôles et joyeuses), `content.js` (données), `art.js` (dessins), `sounds/` (bruitages synthétisés par `tools/make-sounds.py`), `vendor/` (GSAP 3.15.1, Howler 2.2.4, canvas-confetti 1.9.4), `thea-kit.js` (kit commun, copie), `sw.js` + `manifest.json` + `icons/` (`tools/make-icons.js`), `tools/` (tests).
+`index.html`, `style.css`, `game.js` (moteur), `gestures.js` (gestes), `scenes.js` (sortie, scènes drôles et joyeuses), `content.js` (données), `art.js` (dessins), `art/` (décor peint de la chambre : fond paysage/portrait, fenêtre, porte, armoire, étagère ; webp produits par `tools/peint.py` depuis `art-src/`, gitignoré, peint par `tools/gemini-img.py` ; repères dans `SETTINGS.sol` / `SETTINGS.peint`), `sounds/` (bruitages synthétisés par `tools/make-sounds.py`), `vendor/` (GSAP 3.15.1, Howler 2.2.4, canvas-confetti 1.9.4), `thea-kit.js` (kit commun, copie), `sw.js` + `manifest.json` + `icons/` (`tools/make-icons.js`), `tools/` (tests).
 
 ## Tests
 

@@ -190,6 +190,48 @@ function drawWindow() {
   th.innerHTML = cold || hot ? thermoSVG(hot) : '';
 }
 
+/* ====== Décor peint (tools/peint.py, SETTINGS.sol / SETTINGS.peint) ======
+   Chaque peinture remplace son dessin seulement une fois chargée (body.p-fond, p-fenetre, p-porte, p-armoire) : le décor
+   dessiné reste le repli. La mise en page suit la peinture et se recalcule à chaque resize (vrai ou émis par le kit). */
+const roomEl = $('.room'), meubleEl = $('.meuble');
+const portrait = () => matchMedia('(orientation: portrait)').matches;
+// la ligne du sol peinte (bas de la plinthe, fond `cover` calé en bas) : la porte s'y pose, la fille et l'armoire devant
+function poseSol() {
+  const [iw, ih, f] = SETTINGS.sol[portrait() ? 'p' : 'l'], b = document.body.getBoundingClientRect();
+  const solY = b.bottom - (1 - f) * ih * Math.max(b.width / iw, b.height / ih);
+  const r = roomEl.getBoundingClientRect(), cs = getComputedStyle(roomEl), gap = parseFloat(cs.rowGap) || 0;
+  const bas = r.bottom - parseFloat(cs.paddingBottom), vm = Math.min(innerWidth, innerHeight) / 100, root = document.documentElement.style;
+  if (portrait()) {   // rangées : fenêtre | fille + porte (bas = plinthe) | sol (pieds de la fille) | armoire devant
+    const fl = 14 * vm; root.setProperty('--floor', fl + 'px');
+    root.setProperty('--bas', Math.max(.22 * r.height, bas - solY - fl - 2 * gap).toFixed(1) + 'px');
+  } else root.setProperty('--floor', Math.min(.4 * r.height, Math.max(7 * vm, bas - gap - solY)).toFixed(1) + 'px');
+}
+// épaisseurs du meuble peint (border-image) : crête et socle à l'échelle de la largeur ; s'amincissent quand il y a beaucoup
+// d'habits (niveau 3) pour que chaque case garde ses 12 vmin (taille minimale d'une cible)
+function meubleTranches() {
+  const [iw] = SETTINGS.peint.armoire, [t, r, b, l] = SETTINGS.peint.tranches, w = meubleEl.clientWidth, h = meubleEl.clientHeight;
+  const n = armoireEl.children.length || 4, vm = Math.min(innerWidth, innerHeight) / 100, k0 = Math.min(w / iw, .26 * h / (t + b));
+  if (!w || !h) return;
+  let k = k0;
+  for (let f = 1; f >= .3; f -= .05) {
+    k = k0 * f; const cw = w - Math.min(k * l, .13 * w) - Math.min(k * r, .13 * w) - 1.6 * vm, ch = h - k * (t + b) - 1.2 * vm;
+    let best = 0;
+    for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c); best = Math.max(best, Math.min(cw / c, (ch - (rows - 1) * vm) / rows)); }
+    if (best >= 12.4 * vm) break;
+  }
+  const side = x => Math.min(k * x, .13 * w).toFixed(1) + 'px';
+  meubleEl.style.setProperty('--mt', (k * t).toFixed(1) + 'px'); meubleEl.style.setProperty('--mb', (k * b).toFixed(1) + 'px');
+  meubleEl.style.setProperty('--ml', side(l)); meubleEl.style.setProperty('--mr', side(r));
+}
+function peindre() {
+  const P = SETTINGS.peint, [fw, fh] = P.fenetre, [x1, y1, x2, y2] = P.vitre, cadre = $('.cadre-f', fenetreEl);
+  cadre.style.setProperty('--fen-r', (fw / fh).toFixed(4));
+  [['--vx', x1 / fw], ['--vy', y1 / fh], ['--vw', (x2 - x1) / fw], ['--vh', (y2 - y1) / fh]].forEach(([k, v]) => cadre.style.setProperty(k, (100 * v).toFixed(2) + '%'));
+  const imgs = { fond: `art/fond-${portrait() ? 'p' : 'l'}.webp`, fenetre: 'art/fenetre.webp', porte: 'art/porte-cadre.webp', armoire: 'art/armoire.webp' };
+  Object.entries(imgs).forEach(([k, src]) => { const i = new Image(); i.onload = () => { document.body.classList.add('p-' + k); relayout(); }; i.src = src; });
+}
+function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); }
+
 // grille de l'armoire selon l'orientation : recalculée à chaque resize (vrai ou émis par le kit), sans toucher aux habits
 function wardrobeGrid(n = armoireEl.children.length) {
   if (!n) return;
@@ -200,14 +242,14 @@ function wardrobeGrid(n = armoireEl.children.length) {
   armoireEl.style.setProperty('--cols', cols);
   armoireEl.style.setProperty('--rows', Math.ceil(n / cols));
 }
-addEventListener('resize', () => wardrobeGrid());
+addEventListener('resize', relayout);
 function buildWardrobe(ids = wardrobeFor()) {
-  wardrobeGrid(ids.length);
   armoireEl.replaceChildren(...ids.map(id => {
     const d = el('div', 'habit', art(id)); d.dataset.id = id;
     Scope.run(() => drag(d, { target: () => persoEl, onDrop: () => toggle(id) }));
     return d;
   }));
+  meubleTranches(); wardrobeGrid(ids.length);
   popIn($$('.habit', armoireEl), .1, .06);
 }
 
@@ -339,6 +381,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 if (window.TheaKit) TheaKit.dock($('.bar .kit'));
 persoEl.innerHTML = characterSVG();
 porteEl.innerHTML = doorSVG();
+peindre(); poseSol(); meubleTranches();
 bindGestures();
 window.addEventListener('hashchange', () => { readHash(); game.round = 0; game.last = null; startRound(); });
 readHash(); drawStars(); drawLevels();
