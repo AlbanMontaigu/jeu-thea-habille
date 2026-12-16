@@ -63,8 +63,7 @@ const CLOTHES = {
   'lunettes-piscine': { zone: 'yeux',  tags: [], trapFor: ['soleil', 'chaud', 'soleil-hiver'] },
   'bonnet-bain':  { zone: 'tete',    tags: [], trapFor: ['neige', 'froid', 'pluie-froide'] },
   'gants-vaisselle': { zone: 'mains', tags: [], trapFor: ['neige', 'froid'] },
-  'parapluie-troue': { zone: 'tenue', tags: [], trapFor: ['pluie', 'pluie-froide'] },
-  maillot:        { zone: 'haut',    tags: ['chaud'], trapFor: ['frais', 'froid', 'neige'] },
+  maillot:        { zone: 'haut',    tags: ['chaud'], trapFor: ['frais', 'froid', 'neige', 'pluie'] },
   chaussons:      { zone: 'pieds',   tags: [], trapFor: ['pluie', 'frais', 'neige'] },
   palmes:         { zone: 'pieds',   tags: [], trapFor: ['pluie'], alwaysBad: 'palmes' },
   creme:          { zone: 'joues',   tags: ['soleil', 'chaud'], gesture: 'frotter' }, // un plus, jamais exigé : on la frotte sur les joues

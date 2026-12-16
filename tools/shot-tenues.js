@@ -11,7 +11,7 @@ const TENUES = {
   chaud: ['short', 'sandales', 'teeshirt', 'chapeau', 'lunettes', 'creme'],
   frais: ['chaussettes', 'pantalon', 'baskets', 'pull'],
   froid: ['chaussettes', 'pantalon', 'bottes-pluie', 'pull', 'manteau', 'moufles', 'bonnet'],
-  pieges: ['palmes', 'maillot', 'gants-vaisselle', 'bonnet-bain', 'lunettes-piscine', 'parapluie-troue'],
+  pieges: ['palmes', 'maillot', 'gants-vaisselle', 'bonnet-bain', 'lunettes-piscine'],
 };
 const only = (process.argv[3] || '').split(',').filter(Boolean);
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));

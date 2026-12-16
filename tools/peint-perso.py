@@ -37,7 +37,7 @@ ROI = {
   'chaussettes': (400, 1850, 1400, 2400),
 }
 FACE = (560, 470, 1240, 830)   # région du visage (expressions)
-TROUS = {'parapluie-troue', 'parapluie'}   # le blanc du fond vu à travers (trous, entre le manche et la tête) reste transparent ; pas la grenouille (yeux blancs)
+TROUS = {'parapluie'}   # le blanc du fond vu à travers (entre le manche et la tête) reste transparent ; pas la grenouille (yeux blancs)
 RENTRE = {'bottes-pluie', 'apres-ski'}   # bottes hautes : le pantalon rentre dedans
 PEAU = {'haut', 'manteau', 'bas', 'cou'}   # zones dont la peau découverte passe sous les autres vêtements (calque r:)
 

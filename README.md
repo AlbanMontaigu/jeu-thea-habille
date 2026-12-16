@@ -33,7 +33,7 @@ But : reconnaître le temps et les saisons, la logique « s'il pleut, alors para
 | Niveau 2 : tenue complète + intrus et 2 pièges, 10 vêtements | ✅ |
 | Niveau 3 : 12 vêtements dans l'armoire, temps mélangés (pluie froide : ciré + bonnet + bottes ; soleil d'hiver : lunettes + manteau), chaussettes dans les chaussures fermées (sinon « ça pue »), ordre réaliste (chaussettes avant les chaussures, pull avant le manteau, écharpe par-dessus : sinon le vêtement glisse, « hein ? », et ce qui gêne brille) | ✅ à valider sur la tablette |
 | Pantalons (jean, de pluie, de ski) exigés quand il fait froid (neige, froid, frais, temps mélangés) | ✅ |
-| Vêtements pièges (lunettes de piscine, bonnet de bain, gants de vaisselle, parapluie troué, maillot, chaussons, palmes) : ils ressemblent au bon ; mis à sa place, c'est la conséquence du bon qui manque, et le bon brille. Palmes = il marche en canard et tombe, quel que soit le temps. Proposés exprès dès le niveau 2 | ✅ à valider sur la tablette |
+| Vêtements pièges (lunettes de piscine, bonnet de bain, gants de vaisselle, maillot, chaussons, palmes) : ils ressemblent au bon ; mis à sa place, c'est la conséquence du bon qui manque, et le bon brille. Palmes = il marche en canard et tombe, quel que soit le temps. Proposés exprès dès le niveau 2 | ✅ à valider sur la tablette |
 | Accessoires bonus : 5 étoiles = bottes à pois, 10 = bonnet à gros pompon, 15 = parapluie grenouille (montrés en grand, puis portés) | ✅ à valider sur la tablette |
 | Le vrai temps de Saint-Avertin (Open-Meteo) pour la 1re manche | à faire |
 
