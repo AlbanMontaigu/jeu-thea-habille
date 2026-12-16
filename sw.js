@@ -1,7 +1,7 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main.
    L'appel météo (api.open-meteo.com) n'est JAMAIS mis en cache : il passe tout droit. */
-const VERSION = 'habille-20261216-0814-a98534';
+const VERSION = 'habille-20261216-0837-ff59e5';
 const FILES = [
   './', './index.html', './style.css', './content.js', './perso.js', './art.js', './gestures.js', './scenes.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/howler.core.min.js', './vendor/confetti.browser.js',
@@ -12,7 +12,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' : chaque fichier vient du serveur, jamais du cache HTTP du navigateur (16/12/2026 : un ancien atlas
+  // sorti du cache HTTP, apparié au nouveau perso.js → fille en morceaux)
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -22,12 +24,14 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// D'abord le réseau (pour avoir la dernière version), sinon le cache (hors ligne).
+// D'abord le réseau (pour avoir la dernière version), sinon le cache (hors ligne). cache: 'no-cache' : le navigateur
+// revalide toujours auprès du serveur (ETag → 304, léger), jamais une copie périmée du cache HTTP. Les atlas sont demandés
+// en art/perso.webp?v=<empreinte> : hors ligne, ignoreSearch retrouve la copie mise en cache à l'installation.
 // Seulement nos propres fichiers : tout autre domaine (météo) n'est ni intercepté ni gardé.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );

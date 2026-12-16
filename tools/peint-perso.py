@@ -14,7 +14,7 @@ personnage (0 0 260 360) par une seule mise à l'échelle : ils tombent donc exa
 Sorties : un atlas pour la fille (corps, tête, visages, vêtements portés), un pour les icônes, et perso.js (positions
 dans l'atlas et dans le viewBox, zones du corps mesurées sur les calques). Le dessin SVG reste le repli.
 """
-import json, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -215,7 +215,9 @@ def main():
         print(f'  {n:24} décalage {sh}  {c[1]}')
     atlas, pos = pack(items)
     atlas.save(os.path.join(ROOT, 'art/perso.webp'), quality=Q, alpha_quality=60, method=6)
-    out = {'atlas': list(atlas.size), 'k': K, 'img': {}}
+    # v = empreinte de l'image : la page la charge en art/perso.webp?v=… (coordonnées et image toujours appariées,
+    # jamais une ancienne image du cache HTTP avec les nouvelles coordonnées : bug du 16/12/2026)
+    out = {'atlas': list(atlas.size), 'v': empreinte('art/perso.webp'), 'k': K, 'img': {}}
     for n, (x1, y1, x2, y2) in place.items():
         (vx1, vy1), (vx2, vy2) = v(x1, y1), v(x2, y2)
         out['img'][n] = list(pos[n]) + [vx1, vy1, round(vx2 - vx1, 2), round(vy2 - vy1, 2)]
@@ -232,6 +234,9 @@ def main():
         p = os.path.join(ROOT, 'art', f)
         if os.path.exists(p): print(f'{f} : {Image.open(p).size}, {os.path.getsize(p) // 1024} Ko')
 
+def empreinte(rel):
+    return hashlib.sha1(open(os.path.join(ROOT, rel), 'rb').read()).hexdigest()[:10]
+
 ICONES = os.path.join(SRC, 'icones.json')   # {"icones-1.png": [4, 4, ["id", ...]], ...}
 def icon_atlas(mx=180):
     if not os.path.exists(ICONES): return None
@@ -242,7 +247,7 @@ def icon_atlas(mx=180):
         items += [(n, Image.open(os.path.join(cut, n + '.webp')).convert('RGBA')) for n in names if n != '-']
     atlas, pos = pack(items, 1024)
     atlas.save(os.path.join(ROOT, 'art/habits.webp'), quality=Q, alpha_quality=60, method=6)
-    return {'atlas': list(atlas.size), 'img': {n: list(p) for n, p in pos.items()}}
+    return {'atlas': list(atlas.size), 'v': empreinte('art/habits.webp'), 'img': {n: list(p) for n, p in pos.items()}}
 
 if __name__ == '__main__':
     main()

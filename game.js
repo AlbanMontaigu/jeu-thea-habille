@@ -294,7 +294,7 @@ function peindrePerso() {
     ZONE_PT.bouche = [130, 113];
     document.body.classList.add('p-perso');
   };
-  ['art/perso.webp', 'art/habits.webp'].forEach(src => { const i = new Image(); i.onload = ok; i.src = src; });
+  [PERSO_SRC, HABITS_SRC || 'art/habits.webp'].forEach(src => { const i = new Image(); i.onload = ok; i.src = src; });
 }
 function relayout() { poseSol(); meubleTranches(); wardrobeGrid(); baie(); vueDehors(); }
 

@@ -294,13 +294,18 @@ function relief(inner) {
    body.p-perso (les deux atlas chargés, game.js) montre le peint, sinon le dessin reste (repli). Un calque peint
    absent → son dessin reste visible même en mode peint. */
 const PERSO_OK = typeof PERSO !== 'undefined';
+// URL des atlas liée à leur empreinte (PERSO.v, PERSO.icons.v, écrites par tools/peint-perso.py) : jamais une ancienne image
+// du cache HTTP avec les nouvelles coordonnées (16/12/2026 : fille en morceaux après régénération). Sans empreinte
+// (ancien perso.js), l'URL nue d'avant.
+const atlasUrl = (f, v) => `art/${f}.webp${v ? '?v=' + v : ''}`;
+const PERSO_SRC = PERSO_OK ? atlasUrl('perso', PERSO.v) : '', HABITS_SRC = PERSO_OK && PERSO.icons ? atlasUrl('habits', PERSO.icons.v) : '';
 // style en ligne : les règles « .perso svg { width: 100% } » visent aussi ce svg imbriqué (en SVG, px = unités du viewBox)
 const slice = (href, [ax, ay, aw, ah], [W, H], x, y, w, h, cls = 'vp') =>
   `<svg class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${ax} ${ay} ${aw} ${ah}" preserveAspectRatio="none" style="overflow:hidden;width:${w}px;height:${h}px"><image href="${href}" width="${W}" height="${H}"/></svg>`;
 // calque de la fille = rectangle rempli d'un motif (morceau d'atlas) : sa boîte englobante est celle du calque (un svg imbriqué
 // compterait l'atlas entier dans getBoundingClientRect du personnage → placement dehors et contrôles faussés)
 const pimg = n => { const r = PERSO_OK && PERSO.img[n]; if (!r) return ''; const [ax, ay, aw, ah, x, y, w, h] = r, id = 'pp-' + n.replace(/[^a-z0-9-]/gi, '_');
-  return `<defs><pattern id="${id}" patternUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${ax} ${ay} ${aw} ${ah}" preserveAspectRatio="none"><image href="art/perso.webp" width="${PERSO.atlas[0]}" height="${PERSO.atlas[1]}"/></pattern></defs><rect class="vp" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`; };
+  return `<defs><pattern id="${id}" patternUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${ax} ${ay} ${aw} ${ah}" preserveAspectRatio="none"><image href="${PERSO_SRC}" width="${PERSO.atlas[0]}" height="${PERSO.atlas[1]}"/></pattern></defs><rect class="vp" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`; };
 // dessin + calque peint (sans calque peint, le dessin reste) ; back : morceau dessiné derrière la tête, rien en peint
 const peint = (n, drawn, back) => { const p = pimg(n); return p ? `<g class="vd">${drawn}</g>${back ? '' : p}` : drawn; };
 // masques (un seul personnage dans la page : ids fixes). m-corps : ce qu'un vêtement porté cache du corps sans le recouvrir
@@ -522,4 +527,4 @@ const SKINS = {};
 const art = id => { const d = relief(ICON[SKINS[id]] || ICON[id] || ''), I = PERSO_OK && PERSO.icons, r = I && (I.img[SKINS[id]] || I.img[id]);
   if (!r) return `<svg viewBox="0 0 100 100">${d}</svg>`;
   const k = 92 / Math.max(r[2], r[3]), w = r[2] * k, h = r[3] * k;
-  return `<svg viewBox="0 0 100 100"><g class="vd">${d}</g>${slice('art/habits.webp', r, I.atlas, (100 - w) / 2, (100 - h) / 2, w, h)}</svg>`; };
+  return `<svg viewBox="0 0 100 100"><g class="vd">${d}</g>${slice(HABITS_SRC, r, I.atlas, (100 - w) / 2, (100 - h) / 2, w, h)}</svg>`; };
