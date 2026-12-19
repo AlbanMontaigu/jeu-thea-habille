@@ -8,7 +8,7 @@ Usage : python3 tools/peint.py      (depuis le dépôt ; lit art-src/, gitignor�
   art-src/porte.png             → art/porte-cadre.webp + art/porte-battant.webp (chambranle ouvert en bas, battant)
   art-src/armoire.png           → art/armoire.webp (meuble ouvert, étiré en border-image : bords intacts, milieu étiré)
   art-src/planche.png           → art/planche.webp (l'étagère sous chaque vêtement)
-Consignes de peinture : art-src/*.txt ; génération : python3 tools/gemini-img.py OUT.png --ratio 16:9 < art-src/x.txt
+Consignes de peinture : art-src/*.txt ; génération : python3 tools/gpt-img.py OUT.png --ratio 16:9 < art-src/x.txt
 Repères (vitre, ouverture de la porte, tranches de l'armoire) : SETTINGS.peint dans content.js, en px des images
 détourées (art-src/cut, avant réduction). Une nouvelle peinture = relire ces repères sur une grille (cf. README).
 """
